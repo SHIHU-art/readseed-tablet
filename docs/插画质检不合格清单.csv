@@ -1,0 +1,141 @@
+﻿优先级,书籍编号,中文书名,文件名,完整路径,严重程度,问题类型,具体问题描述,修复注意事项
+P0,l1_classic_01,龟兔赛跑,scene10.jpg,public\illustrations\l1_classic_01\scene10.jpg,必重画,PLOT,白兔微笑跑在乌龟前面且红色终点线错画在两人身后,白兔须在左后方惊慌冲刺追赶，乌龟稳步接近右侧前方的红色终点线，参考同书scene1/12画风
+P0,l1_classic_01,龟兔赛跑,scene11.jpg,public\illustrations\l1_classic_01\scene11.jpg,必重画,PLOT/DEFECT,白兔仍领先乌龟、乌龟壳后多出悬空红带、右侧刺猬长出大松鼠尾,乌龟率先胸口撞断红色终点彩带欢呼，白兔远远落后在后方喘气，动物肢体正常
+P0,l1_classic_02,狮子和老鼠,scene4.jpg,public\illustrations\l1_classic_02\scene4.jpg,必重画,PLOT,与scene5构图几乎重复，且老鼠求饶时狮鼠均温和微笑,改为近景构图：小老鼠被大狮爪按住害怕求饶，狮子皱眉威严低头审视
+P0,l1_classic_03,三只小猪,scene9.jpg,public\illustrations\l1_classic_03\scene9.jpg,必重画,PLOT/DEFECT,两只受惊小猪背离红砖屋逃跑，且门框内多出第4只猪半张脸,草帽猪与绿领巾猪朝左侧敞开的红砖屋大门奔跑躲入，三弟在门口迎接，全图严格只有3只小猪
+P0,l1_cn_01,司马光砸缸,scene6.jpg,public\illustrations\l1_cn_01\scene6.jpg,必重画,PLOT/CHAR,未砸缸大石缸却提前开出干拱门洞，穿黄袍司马光错坐缸洞内,完整无破损的大石缸装满水，红衣落水男孩在水缸顶部拍水呼救，缸外小伙伴们哭喊四散，黄袍司马光冷静沉思
+P0,l1_tech_01,没有司机的无人驾驶巴士,scene2.jpg,public\illustrations\l1_tech_01\scene2.jpg,必重画,DEFECT,爸爸上半身卡在女孩与车门玻璃间，完全缺失下半身与双腿,保持scene1角色造型：爸爸与黄衣女孩完整全身站在车门外台阶上，女孩探头惊喜望进敞开的对称双开玻璃滑门
+P0,l1_tech_02,火星探测车的奇妙第一天,scene1.jpg,public\illustrations\l1_tech_02\scene1.jpg,必重画,PLOT/DEFECT,探测车已站在火星地表，天空中却悬着第二颗巨大的红色火星,只保留火星红色岩石地表与深邃星空和远处微小淡蓝地球亮点，严禁在天空出现第二颗巨大红行星
+P0,l1_classic_05,狼来了,scene5.jpg,public\illustrations\l1_classic_05\scene5.jpg,必重画,CHAR/PLOT,山顶牧童突变为长发女孩，5名村民全部面朝镜头往山下跑,保持短发牧童男孩形象，村民们背对镜头/侧身拿着农具气喘吁吁往陡峭山坡上方奔跑救援
+P0,l2_classic_01,丑小鸭,scene8.jpg,public\illustrations\l2_classic_01\scene8.jpg,必重画,DEFECT,灰小鸭长出三只翅膀（右颈下多出第三只长翅伸进冰水）,严格只画两只对称灰色翅膀，灰小鸭瑟缩在结冰芦苇池塘边发抖
+P0,l2_classic_02,杰克与魔豆,scene11.jpg,public\illustrations\l2_classic_02\scene11.jpg,必重画,CHAR/DEFECT,豆藤上方追下的巨人变成两个比杰克还小的花条纹小矮人,保持前文单个庞大红胡子巨人的体型比例，巨人从上方粗壮绿豆藤追爬下来，杰克在下方飞速滑下
+P0,l2_classic_03,皇帝的新装,scene7.jpg,public\illustrations\l2_classic_03\scene7.jpg,必重画,CHAR/DEFECT,两骗子缩成无胡小童、拉出实体白布、大镜子完全空白无倒影,恢复scene1-4高瘦带胡须的两位成年骗子，双手悬空做穿衣动作（绝不画实体白布），大镜子正确映出穿内衣的皇帝倒影
+P0,l2_cn_03,愚公移山,scene8.jpg,public\illustrations\l2_cn_03\scene8.jpg,必重画,DEFECT,右侧智叟长出三只手（右袖口伸出两只手指，左手另持蒲扇）,严格只画两只手：智叟一只手摇蒲扇、一只手指着远处高山讥笑，愚公坚定回望
+P0,l2_pixel_02,像素世界②：矿洞钻石救援,scene7.jpg,public\illustrations\l2_pixel_02\scene7.jpg,必重画,PLOT/DEFECT,地下矿洞顶部消失成蓝天露天、小狼错在岸边、左下角双头畸形铁镐,保持幽暗地下岩洞穹顶与发光火把，岩浆湖中央石岛上困着小狼，亚历克斯在岸边举着标准单头铁镐思考搭石桥
+P0,l3_classic_01,绿野仙踪：黄砖路奇遇,scene7.jpg,public\illustrations\l3_classic_01\scene7.jpg,必重画,PLOT,尚未砍树架桥，主角团却已分站在深谷两岸,多萝西、托托、稻草人、铁皮人、狮子全部站在深谷同一侧（左岸），望着宽阔深谷商量砍树搭桥
+P0,l3_classic_01,绿野仙踪：黄砖路奇遇,scene8.jpg,public\illustrations\l3_classic_01\scene8.jpg,必重画,CHAR/PLOT,稻草人变人类男孩、巨型狮子在身后吼、三人缩成小人面向大灰狼,保持麻布脸绿衣尖帽稻草人；多萝西、稻草人、铁皮人跑过独木桥，胆小狮挺身站在桥头面对追来的恶狼发出怒吼断后
+P0,l3_classic_01,绿野仙踪：黄砖路奇遇,scene9.jpg,public\illustrations\l3_classic_01\scene9.jpg,必重画,CHAR,稻草人跳变为金发蓝背带裤人类男孩,参考scene4/6/10保持麻布脸绿衣尖帽稻草人造型，与同伴一起安全抵达对岸欢呼
+P0,l3_classic_01,绿野仙踪：黄砖路奇遇,scene11.jpg,public\illustrations\l3_classic_01\scene11.jpg,必重画,CHAR,稻草人再变人类男孩，铁皮人莫名穿上蓝绿翻领外套,保持麻布脸绿衣尖帽稻草人以及全金属银灰无外套的铁皮人造型，四人牵手告别或站在翡翠城前
+P0,l3_classic_02,爱丽丝梦游仙境：疯狂茶会,scene5.jpg,public\illustrations\l3_classic_02\scene5.jpg,必重画,CHAR,疯帽匠画成凶狠棕发中年男，与后文橘红卷发少年及茶会兔子毛色不统一,参考scene6/7保持橘红卷发少年感疯帽匠与长桌茶会兔子造型统一
+P0,l3_classic_03,彼得·潘：飞向梦幻岛,scene8.jpg,public\illustrations\l3_classic_03\scene8.jpg,必重画,CHAR,二弟约翰摘掉标志圆框眼镜、变浅金发、换穿米白睡衣,参考scene3/5/6/7保持约翰深棕短发、圆框眼镜、深蓝睡衣及迈克尔造型一致
+P0,l3_classic_04,自私的巨人,scene3.jpg,public\illustrations\l3_classic_04\scene3.jpg,必重画,DEFECT,巨人右腿与石墙门柱严重穿模,清晰的前后遮挡关系：巨人完整站在花园高石墙与铁门内侧，不可与门柱穿模
+P0,l3_pixel_03,像素世界③：末影龙的黑曜石城堡,scene6.jpg,public\illustrations\l3_pixel_03\scene6.jpg,必重画,CHAR,主角亚历克斯从圆头绘本男孩跳变方块头Steve且丢失背包,参考scene1/2/4/5/7保持圆头绘本男孩（青色短袖、棕短裤、钻石背包、蓝靴）发现被铁链锁住的末影龙
+P0,l3_pixel_03,像素世界③：末影龙的黑曜石城堡,scene8.jpg,public\illustrations\l3_pixel_03\scene8.jpg,必重画,CHAR,主角再次跳变为方块头Steve,参考scene7保持圆头绘本男孩造型高举附魔钻石镐准备劈砍铁链
+P0,l3_pixel_03,像素世界③：末影龙的黑曜石城堡,scene9.jpg,public\illustrations\l3_pixel_03\scene9.jpg,必重画,CHAR/PLOT,主角为方块头且复用scene6导致铁链完好无损未崩断,保持圆头绘本男孩造型，挥镐迸发蓝白火花将铁链与锁头彻底斩成断开掉落的两截
+P0,l3_pixel_03,像素世界③：末影龙的黑曜石城堡,scene10.jpg,public\illustrations\l3_pixel_03\scene10.jpg,必重画,CHAR,主角为方块头Steve,保持圆头绘本男孩（青衣棕短裤背包）与重获自由的温柔末影龙友好对视
+P0,l3_pixel_03,像素世界③：末影龙的黑曜石城堡,scene11.jpg,public\illustrations\l3_pixel_03\scene11.jpg,必重画,CHAR,骑在龙背上的主角为方块头Steve,保持圆头绘本男孩（背背包）与方块小白狼稳稳坐在末影龙背上翱翔星空
+P0,l3_pixel_03,像素世界③：末影龙的黑曜石城堡,scene12.jpg,public\illustrations\l3_pixel_03\scene12.jpg,必重画,CHAR/PLOT,主角为方块头、方块白狼变写实小狗、构图与scene10高度雷同,保持圆头绘本男孩与方块小白狼站在金色晨光下的像素城堡高台，与空中盘旋致意的末影龙挥手道别
+P1,story_001,小熊猫莫莫的竹林大冒险,scene1.jpg,public\illustrations\story_001\scene1.jpg,必重画,STYLE/CHAR,残留旧版水彩风且主角是黑白大熊猫（后文为红小熊猫）,严禁参考旧scene1！改参考scene4的橘棕条纹尾小熊猫莫莫与参考图水粉画风重画成都翠绿竹林开篇
+P1,story_001,小熊猫莫莫的竹林大冒险,scene2.jpg,public\illustrations\story_001\scene2.jpg,必重画,STYLE/CHAR/PLOT,旧水彩+黑白大熊猫+提前出现吃竹叶和小红鸟,参考scene4小熊猫莫莫，仅表现金色晨光穿透高大绿竹照进竹林唤醒莫莫
+P1,story_001,小熊猫莫莫的竹林大冒险,scene3.jpg,public\illustrations\story_001\scene3.jpg,必重画,STYLE/CHAR/PLOT,旧水彩+黑白大熊猫+夕阳溪边躺平偏离清晨伸懒腰剧情,参考scene4小熊猫莫莫，表现清晨竹林里莫莫高举双爪舒展地伸大懒腰
+P1,l1_02,胡须船长登月记,scene1.jpg,public\illustrations\l1_02\scene1.jpg,必重画,STYLE/DEFECT,整本旧版透明水彩风且四周有大面积不规则留白边,严禁参考旧图！仅垫docs\art-style-reference.jpg用现代扁平质感水粉红脸颊画风重绘橘猫船长，满幅4:3构图
+P1,l1_02,胡须船长登月记,scene2.jpg,public\illustrations\l1_02\scene2.jpg,必重画,STYLE/DEFECT/PLOT,旧水彩+橘猫三只手+双头盔+室内站着点火迷你火箭,基于全新水粉scene1重绘：橘猫两只手拉白色宇航服拉链，身旁放一个圆玻璃头盔，无多余肢体与迷你火箭
+P1,l1_02,胡须船长登月记,scene3.jpg,public\illustrations\l1_02\scene3.jpg,必重画,STYLE,整本旧水彩风需统一升级,基于全新水粉scene1重绘红火箭点火升空冲向星空
+P1,l1_02,胡须船长登月记,scene4.jpg,public\illustrations\l1_02\scene4.jpg,必重画,STYLE/CHAR/PLOT,旧水彩+猫长长睫毛+人漂在窗外太空而非透过舷窗看星星,基于全新水粉scene1重绘：船舱内部视角，橘猫趴在圆舷窗内往外看闪耀金色星星
+P1,l1_02,胡须船长登月记,scene5.jpg,public\illustrations\l1_02\scene5.jpg,必重画,STYLE/DEFECT,旧水彩+不规则留白边框,基于全新水粉scene1满幅重绘三块漂浮太空陨石挡在航线前方
+P1,l1_02,胡须船长登月记,scene6.jpg,public\illustrations\l1_02\scene6.jpg,必重画,STYLE,整本旧水彩风需统一升级,基于全新水粉scene1重绘橘猫冷静操控红火箭灵巧绕过陨石
+P1,l1_02,胡须船长登月记,scene7.jpg,public\illustrations\l1_02\scene7.jpg,必重画,STYLE,整本旧水彩风需统一升级,基于全新水粉scene1重绘火箭平稳降落在粉尘松软的月球表面
+P1,l1_02,胡须船长登月记,scene8.jpg,public\illustrations\l1_02\scene8.jpg,必重画,STYLE,整本旧水彩风需统一升级,基于全新水粉scene1重绘橘猫在月球低重力下高高跃起欢呼
+P1,l1_02,胡须船长登月记,scene9.jpg,public\illustrations\l1_02\scene9.jpg,必重画,STYLE,整本旧水彩风需统一升级,基于全新水粉scene1重绘橘猫在脚印旁自豪插上亮黄星旗
+P1,l1_02,胡须船长登月记,scene10.jpg,public\illustrations\l1_02\scene10.jpg,必重画,STYLE,整本旧水彩风需统一升级,基于全新水粉scene1重绘橘猫抬头仰望漆黑星空中美丽的蓝白地球
+P1,l1_02,胡须船长登月记,scene11.jpg,public\illustrations\l1_02\scene11.jpg,必重画,STYLE/DEFECT,旧水彩+并排红火箭缩水成玩具小尺寸,基于全新水粉scene1重绘橘猫拍照发无线电波，身后火箭保持高大合理透视比例
+P1,l1_02,胡须船长登月记,scene12.jpg,public\illustrations\l1_02\scene12.jpg,必重画,STYLE/DEFECT,旧水彩+火箭缩水比猫还矮,基于全新水粉scene1重绘橘猫与远方高大火箭在星空下满怀好奇挥手
+P1,l1_05,AI 帮手机器人波波的乌龙日,scene1.jpg,public\illustrations\l1_05\scene1.jpg,必重画,STYLE/PLOT,整本旧水彩风且与scene3雷同，提前画成整洁书桌,严禁参考旧图！仅垫docs\art-style-reference.jpg用现代水粉画风重绘圆滚滚蓝眼AI机器人波波（固定两臂+轮式底盘）第一天元气报到
+P1,l1_05,AI 帮手机器人波波的乌龙日,scene2.jpg,public\illustrations\l1_05\scene2.jpg,必重画,STYLE,整本旧水彩风需统一升级,基于全新水粉scene1重绘波波发光蓝眼扫描凌乱堆满漫画和铅笔的书桌
+P1,l1_05,AI 帮手机器人波波的乌龙日,scene3.jpg,public\illustrations\l1_05\scene3.jpg,必重画,STYLE/PLOT,整本旧水彩风且与scene1雷同,基于全新水粉scene1重绘波波十秒内把书桌码放得整整齐齐，小主人惊叹鼓掌
+P1,l1_05,AI 帮手机器人波波的乌龙日,scene4.jpg,public\illustrations\l1_05\scene4.jpg,必重画,STYLE,整本旧水彩风需统一升级,基于全新水粉scene1重绘波波兴冲冲滑进厨房帮忙做早饭
+P1,l1_05,AI 帮手机器人波波的乌龙日,scene5.jpg,public\illustrations\l1_05\scene5.jpg,必重画,STYLE/DEFECT/CHAR,旧水彩+三条机械臂+4只袜子+底盘变双脚四轮,基于全新水粉scene1重绘：严格两只机械臂+轮式底盘，波波把两只黄袜子放进冰箱令人忍俊不禁
+P1,l1_05,AI 帮手机器人波波的乌龙日,scene6.jpg,public\illustrations\l1_05\scene6.jpg,必重画,STYLE,整本旧水彩风需统一升级,基于全新水粉scene1重绘波波把盐罐当糖罐倒进牛奶碗里闹乌龙
+P1,l1_05,AI 帮手机器人波波的乌龙日,scene7.jpg,public\illustrations\l1_05\scene7.jpg,必重画,STYLE/DEFECT/PLOT,旧水彩+男孩下半身消失穿模实木桌面+未指调料罐,基于全新水粉scene1重绘：小男孩完整站在桌旁微笑指着厨房架上的正确调料罐教波波分辨
+P1,l1_05,AI 帮手机器人波波的乌龙日,scene8.jpg,public\illustrations\l1_05\scene8.jpg,必重画,STYLE,整本旧水彩风需统一升级,基于全新水粉scene1重绘波波睁大蓝眼认真记录学习，头顶亮起小灯泡图标（无文字）
+P1,l1_05,AI 帮手机器人波波的乌龙日,scene9.jpg,public\illustrations\l1_05\scene9.jpg,必重画,STYLE,整本旧水彩风需统一升级,基于全新水粉scene1重绘第二天清晨波波稳稳端来美味香甜早餐
+P1,l1_05,AI 帮手机器人波波的乌龙日,scene10.jpg,public\illustrations\l1_05\scene10.jpg,必重画,STYLE,整本旧水彩风需统一升级,基于全新水粉scene1重绘全家人尝到早餐齐声竖大拇指称赞
+P1,l1_05,AI 帮手机器人波波的乌龙日,scene11.jpg,public\illustrations\l1_05\scene11.jpg,必重画,STYLE/CHAR,旧水彩+波波背后凭空长出一对白色天使翅膀且穿围裙玩游戏,基于全新水粉scene1重绘：无翅膀无围裙的波波在温馨客厅陪孩子玩趣味英语卡片互动（无文字）
+P1,l1_05,AI 帮手机器人波波的乌龙日,scene12.jpg,public\illustrations\l1_05\scene12.jpg,必重画,STYLE/CHAR,旧水彩+底盘突变为双腿坐姿,基于全新水粉scene1重绘：保持轮式底盘的波波依偎在全家身旁温暖大合影
+P1,l1_10,小蓝鲸的深海歌声,scene1.jpg,public\illustrations\l1_10\scene1.jpg,必重画,STYLE,整本粗黑线透明水彩风与目标水粉粉蜡风割裂,严禁参考旧图！仅垫docs\art-style-reference.jpg用现代扁平质感水粉画风重绘辽阔温柔深海与可爱大眼红脸颊小蓝鲸
+P1,l1_10,小蓝鲸的深海歌声,scene2.jpg,public\illustrations\l1_10\scene2.jpg,必重画,STYLE,整本旧水彩风需统一升级,基于全新水粉scene1重绘小蓝鲸紧挨着温柔巨大的蓝鲸妈妈并肩巡游
+P1,l1_10,小蓝鲸的深海歌声,scene3.jpg,public\illustrations\l1_10\scene3.jpg,必重画,STYLE/DEFECT,旧水彩+大小蓝鲸后半身融合共用同一条尾鳍（连体畸变）,基于全新水粉scene1重绘：两条身体完全独立分开的蓝鲸母子欢快吹泡泡，各自有独立尾鳍
+P1,l1_10,小蓝鲸的深海歌声,scene4.jpg,public\illustrations\l1_10\scene4.jpg,必重画,STYLE,整本旧水彩风需统一升级,基于全新水粉scene1重绘小蓝鲸好奇追逐发光小鱼群游远了
+P1,l1_10,小蓝鲸的深海歌声,scene5.jpg,public\illustrations\l1_10\scene5.jpg,必重画,STYLE/PLOT,旧水彩+走失昏暗深海中小蓝鲸依然满脸微笑,基于全新水粉scene1重绘昏暗幽蓝深海中小蓝鲸孤单害怕、眉头微皱四处张望寻找妈妈
+P1,l1_10,小蓝鲸的深海歌声,scene6.jpg,public\illustrations\l1_10\scene6.jpg,必重画,STYLE,整本旧水彩风需统一升级,基于全新水粉scene1重绘小蓝鲸深吸一口气，张嘴唱出圆润柔和的金色声波涟漪
+P1,l1_10,小蓝鲸的深海歌声,scene7.jpg,public\illustrations\l1_10\scene7.jpg,必重画,STYLE,整本旧水彩风需统一升级,基于全新水粉scene1重绘金色声波在深海穿过海藻与珊瑚向远方传播
+P1,l1_10,小蓝鲸的深海歌声,scene8.jpg,public\illustrations\l1_10\scene8.jpg,必重画,STYLE,整本旧水彩风需统一升级,基于全新水粉scene1重绘远方的鲸鱼妈妈听到呼唤立刻唱出温暖回声指引方向
+P1,l1_10,小蓝鲸的深海歌声,scene9.jpg,public\illustrations\l1_10\scene9.jpg,必重画,STYLE,整本旧水彩风需统一升级,基于全新水粉scene1重绘小蓝鲸顺着发光的母爱声波加速游向光明方向
+P1,l1_10,小蓝鲸的深海歌声,scene10.jpg,public\illustrations\l1_10\scene10.jpg,必重画,STYLE,整本旧水彩风需统一升级,基于全新水粉scene1重绘小蓝鲸破浪重逢、开心地蹭进蓝鲸妈妈怀抱
+P1,l1_10,小蓝鲸的深海歌声,scene11.jpg,public\illustrations\l1_10\scene11.jpg,必重画,STYLE,整本旧水彩风需统一升级,基于全新水粉scene1重绘母子蓝鲸跃出金色海面沐浴阳光喷出水花
+P1,l1_10,小蓝鲸的深海歌声,scene12.jpg,public\illustrations\l1_10\scene12.jpg,必重画,STYLE,整本旧水彩风需统一升级,基于全新水粉scene1重绘星月下的宁静大海，蓝鲸母子唱着温柔晚安歌并肩前行
+P1,l2_02,秘密树屋侦探社,scene1.jpg,public\illustrations\l2_02\scene1.jpg,必重画,STYLE/CHAR,残留旧钢笔淡彩水彩风，且卷发男孩本被画成穿蓝裙子小女孩,严禁参考旧scene1！改参考scene5/6/8的新画风三主角（艾玛、条纹衫麦克斯、绿短裤卷发男孩本）重绘高大橡树树屋开篇
+P1,l2_02,秘密树屋侦探社,scene2.jpg,public\illustrations\l2_02\scene2.jpg,必重画,CHAR/DEFECT/STYLE,旧水彩底图+画面复制多出第4个孩子+男孩仍穿裙子,参考scene5/6/8新画风，严格只有3个孩子一起在橡树屋搭建布置侦探基地
+P1,l2_02,秘密树屋侦探社,scene7.jpg,public\illustrations\l2_02\scene7.jpg,必重画,DEFECT/PLOT,麦克斯举望远镜正怼着近在咫尺的实木门板，完全未俯瞰花园,参考scene5/6/8新画风：麦克斯站在树屋栏杆边缘举望远镜居高临下扫视下方阳光花园
+P1,l2_02,秘密树屋侦探社,scene11.jpg,public\illustrations\l2_02\scene11.jpg,必重画,STYLE/DEFECT,退回旧水彩底图+卷发男孩又穿蓝裙+吊篮蓝莓派大过门板比例失调,参考scene5/6/8/12新画风：树下林阿姨把尺寸正常的蓝莓派放入滑轮吊篮拉上树屋，3个孩子在栏杆旁开心迎接
+P1,l2_08,玩滑板的小乌龟逆袭记,scene1.jpg,public\illustrations\l2_08\scene1.jpg,必重画,STYLE/PLOT,旧水彩风且剧情倒置（第1幕提前戴头盔踩滑板飞驰）,严禁参考旧scene1！仅垫参考图用现代水粉画风重绘：没头盔没滑板的慢吞吞小乌龟羡慕地看着公园里飞驰的动物梦想加速
+P1,l2_08,玩滑板的小乌龟逆袭记,scene6.jpg,public\illustrations\l2_08\scene6.jpg,必重画,STYLE/PLOT,旧水彩且与scene1/8几乎完全雷同,用新水粉画风重绘小乌龟戴浅蓝头盔绕着彩色路障锥桶苦练平衡与急转弯
+P1,l2_08,玩滑板的小乌龟逆袭记,scene8.jpg,public\illustrations\l2_08\scene8.jpg,必重画,STYLE/PLOT,旧水彩且与scene1/6重复，仍是平地未画斜坡冲下,用新水粉画风重绘陡峭动感的公园石板斜坡，小乌龟俯身稳稳俯冲而下
+P1,l2_08,玩滑板的小乌龟逆袭记,scene10.jpg,public\illustrations\l2_08\scene10.jpg,必重画,STYLE/DEFECT/PLOT,奖杯顶出现畸变悬空小狗滑板雕塑、前景杂乱碎色块、缺少冲过终点彩带,用新水粉画风重绘小乌龟率先踩滑板撞断终点红彩带，欢呼动物围拢，简洁干净无怪异雕塑
+P1,l2_17,薄雾山上的友善小龙,scene1.jpg,public\illustrations\l2_17\scene1.jpg,必重画,STYLE/PLOT,旧冷色水彩且偏题（无村民，提前画成烤红薯与scene3雷同）,严禁参考旧scene1！参考scene4/5/8新水粉画风重绘薄雾山脚村庄里村民抬头望着云雾高山窃窃私语传说喷火龙
+P1,l2_17,薄雾山上的友善小龙,scene2.jpg,public\illustrations\l2_17\scene2.jpg,必重画,STYLE,沿用旧版淡彩水彩风与旧小龙造型,参考scene5/6/7的新水粉圆眼红脸颊友善小绿龙帕夫重绘本幕
+P1,l2_17,薄雾山上的友善小龙,scene3.jpg,public\illustrations\l2_17\scene3.jpg,必重画,STYLE/PLOT/DEFECT,复刻旧水彩scene1且岩石长出黄色海底珊瑚怪植物,参考scene5/6/7新水粉画风重绘帕夫在温暖山洞口用小火苗开心烤香甜红薯
+P1,l2_17,薄雾山上的友善小龙,scene10.jpg,public\illustrations\l2_17\scene10.jpg,必重画,CHAR,主角小男孩明突变为扎丸子头戴红发圈的小女孩,参考scene4/8的短发小男孩明造型重绘本幕
+P1,l2_17,薄雾山上的友善小龙,scene11.jpg,public\illustrations\l2_17\scene11.jpg,必重画,STYLE/PLOT,退回旧水彩底图且村民排队径直走进黑洞穴深处而非爬山,参考scene12新水粉暖色画风重绘村民提着桃子面粉笑着沿山路爬上薄雾山
+P1,l2_03,蜜蜂如何酿甜蜜,scene1.jpg,public\illustrations\l2_03\scene1.jpg,必重画,STYLE/PLOT,旧博物水彩且与scene2几乎99%重复，仅5只蜂未见花田蜂群,严禁参考旧scene1！用参考图现代水粉粉蜡风重绘广袤阳光花海与成群可爱圆眼蜜蜂飞向花田
+P1,l2_03,蜜蜂如何酿甜蜜,scene2.jpg,public\illustrations\l2_03\scene2.jpg,必重画,PLOT,与scene1构图几乎完全一模一样,改为单只可爱工蜂停在巨大金黄花蕊上用长吸管吸吮花蜜的近景特写（现代水粉风）
+P1,l2_03,蜜蜂如何酿甜蜜,scene9.jpg,public\illustrations\l2_03\scene9.jpg,必重画,DEFECT/PLOT,蜂巢里错画出三个立着的白色玻璃罐/圆口瓶而非六角蜂蜡封盖,现代水粉风重绘工蜂们用洁白平整的六边形蜂蜡薄片把装满金黄蜂蜜的六角格严密封好（绝不画玻璃罐）
+P1,l2_12,沙漠之舟：神奇的骆驼,scene1.jpg,public\illustrations\l2_12\scene1.jpg,必重画,STYLE/PLOT,旧冷色水彩且剧情严重偏题（把酷热沙漠画成清凉绿洲湖水）,严禁参考旧scene1！用现代水粉暖色画风重绘炙热烈日下的金色滚烫沙丘与商队骆驼，绝不画湖水绿洲
+P1,l2_12,沙漠之舟：神奇的骆驼,scene3.jpg,public\illustrations\l2_12\scene3.jpg,必重画,DEFECT/PLOT,放大气泡竟串入人类女孩眼睛与五趾脚，且6条引线全乱指嘴边,现代水粉风重绘骆驼简洁3处正确科普放大框：长睫毛骆驼眼、驼峰、宽厚双趾肉垫脚掌，引线精准指向对应部位
+P1,l2_12,沙漠之舟：神奇的骆驼,scene4.jpg,public\illustrations\l2_12\scene4.jpg,必重画,DEFECT/PLOT,骆驼鼻孔张开违背剧情，放大框引线错指额头且闭缝形态怪异,现代水粉风重绘风沙来袭时骆驼自然闭紧细长鼻孔、眯起长睫毛的柔和侧面图，无需怪异微观特写
+P1,l3_03,川剧变脸的秘密,scene1.jpg,public\illustrations\l3_03\scene1.jpg,必重画,STYLE/PLOT,旧细线写实水彩且超前画演员登台（与scene2雷同）,严禁参考旧scene1！参考scene5-12的新水粉红脸颊画风重绘成都老茶馆里锣鼓敲响、大幕将启的热闹开场
+P1,l3_03,川剧变脸的秘密,scene2.jpg,public\illustrations\l3_03\scene2.jpg,必重画,STYLE/PLOT,旧写实水彩且与scene1几乎像素级雷同,参考scene5-12新水粉画风重绘川剧演员身穿华丽戏服、戴红脸谱挥扇帅气登台
+P1,l3_03,川剧变脸的秘密,scene3.jpg,public\illustrations\l3_03\scene3.jpg,必重画,STYLE/PLOT,继续复用旧水彩scene1/2底图与站姿造成三连雷同,参考scene5-12新水粉画风重绘不同角度特写：折扇轻掩脸庞瞬间红脸变蓝脸，红丝带飞舞
+P1,l3_03,川剧变脸的秘密,scene4.jpg,public\illustrations\l3_03\scene4.jpg,必重画,STYLE/PLOT,复用旧底图生硬贴入扁平女孩，且演员仍在台上未走入观众过道,参考scene5-12新水粉画风重绘演员走下戏台来到茶馆桌椅过道间，与近在咫尺惊叹的女孩林互动变脸
+P1,l3_11,302 教室的失踪奖杯案,scene1.jpg,public\illustrations\l3_11\scene1.jpg,必重画,STYLE/PLOT,旧写实水彩且超前画诺亚蹲地查脚印（与scene3/4三连重复）,严禁参考旧scene1！参考scene2/5/6的新水粉红脸颊诺亚与莉莉，画全班同学围着空荡荡的奖杯展示柜惊呼失踪
+P1,l3_11,302 教室的失踪奖杯案,scene3.jpg,public\illustrations\l3_11\scene3.jpg,必重画,STYLE/PLOT,复用旧写实诺亚贴入新画风莉莉导致同框画风割裂且重复,参考scene2/5/6统一新水粉画风，画诺亚和莉莉一起蹲在地上用放大镜发现白色粉笔脚印
+P1,l3_11,302 教室的失踪奖杯案,scene4.jpg,public\illustrations\l3_11\scene4.jpg,必重画,STYLE/PLOT,再次复刻旧教室蹲地底图，严重偏离“顺着脚印走过阳光走廊”剧情,参考scene2/5/6新水粉画风，画诺亚和莉莉顺着地板上的白色粉笔脚印走过洒满阳光的学校走廊
+P1,l3_07,午夜魔法书店,scene1.jpg,public\illustrations\l3_07\scene1.jpg,必重画,STYLE,残留旧写实钢笔水彩风，与scene3-12现代扁平水粉割裂,严禁参考旧scene1！参考scene3-12现代扁平质感水粉画风重绘星光老街上的温暖神秘书店与橱窗橘猫
+P1,l3_07,午夜魔法书店,scene2.jpg,public\illustrations\l3_07\scene2.jpg,必重画,STYLE/PLOT,像素级复用旧写实水彩底图再贴入扁平水粉女孩米娅导致割裂雷同,参考scene3-12新水粉画风重绘女孩米娅轻轻推开挂着铜铃的书店木门探头步入温暖书海
+P1,l3_06,海洋智多星：章鱼的隐身术,scene1.jpg,public\illustrations\l3_06\scene1.jpg,必重画,STYLE/PLOT,旧写实精细水彩且橙红章鱼未伪装成紫岩石，与scene3/5/7/8/10可爱水粉章鱼割裂,严禁参考旧scene1！参考scene3/5/7/8的可爱圆眼水粉章鱼，重绘章鱼巧妙伪装成凹凸紫色礁石融入珊瑚丛
+P1,l3_06,海洋智多星：章鱼的隐身术,scene2.jpg,public\illustrations\l3_06\scene2.jpg,必重画,STYLE/PLOT/DEFECT,复用旧写实scene1底图且放大框旁有多余黑线废线,参考scene3/5/7/8可爱水粉章鱼重绘皮肤神奇变色切换斑纹的干净近景
+P1,l3_06,海洋智多星：章鱼的隐身术,scene4.jpg,public\illustrations\l3_06\scene4.jpg,必重画,STYLE/PLOT/DEFECT,复用旧底图且放大图把尖锐鸟喙错画进章鱼眼球里,参考scene3/5/7/8可爱水粉章鱼重绘章鱼柔软钻进极窄岩石缝隙，仅表现灵活无骨躯体（不画眼球畸变放大图）
+P1,l3_06,海洋智多星：章鱼的隐身术,scene6.jpg,public\illustrations\l3_06\scene6.jpg,必重画,PLOT/DEFECT,解剖图错画4颗心脏（科普为3颗）且喷水方向物理错误,参考scene3/5/7/8新水粉画风：清晰可爱的3颗独立爱心图标示意图＋章鱼向后喷出墨云向前迅猛逃离鲨鱼
+P1,l3_06,海洋智多星：章鱼的隐身术,scene9.jpg,public\illustrations\l3_06\scene9.jpg,必重画,DEFECT,章鱼长出10条以上触手、椰子壳错成4片并长出怪异副头,参考scene3/5/7/8可爱水粉章鱼：严格8条触手，章鱼俏皮地抱着两半椰子壳当作移动护盾躲藏
+P1,l3_06,海洋智多星：章鱼的隐身术,scene11.jpg,public\illustrations\l3_06\scene11.jpg,必重画,PLOT/DEFECT,复制scene10鱼缸且粉色仿生机械臂无底座悬空穿出,新水粉风重绘工程师工作室桌面，固定在底座上的柔软仿生章鱼机械臂轻柔夹起易碎水果（背景简洁无穿模）
+P1,l3_06,海洋智多星：章鱼的隐身术,scene12.jpg,public\illustrations\l3_06\scene12.jpg,必重画,STYLE/PLOT/DEFECT,第四次复用旧写实大章鱼底图并在触手上硬贴迷你卡通小章鱼,参考scene3/5/7/8可爱水粉章鱼重绘阳光清澈海底，聪明章鱼与绚丽鱼群自由遨游的温暖大结局
+P1,story_004,竹桥小发明家,scene1.jpg,public\illustrations\story_004\scene1.jpg,必重画,STYLE/PLOT,旧写实水彩+未造桥河上已有两座现成桥+提前画蹲河边,严禁参考旧scene1-2！改参考scene11的现代水粉红脸颊少年林画风重绘雾气翠谷中被湍急河流隔开的两座无桥村庄
+P1,story_004,竹桥小发明家,scene2.jpg,public\illustrations\story_004\scene2.jpg,必重画,STYLE/PLOT,旧写实水彩且完全偏题（画成工作台手账而非暴雨淹没汀步石）,参考scene11新水粉风重绘夏季暴雨中上涨河水淹没低矮木质汀步石，两岸村民焦急隔河相望
+P1,story_004,竹桥小发明家,scene3.jpg,public\illustrations\story_004\scene3.jpg,必重画,STYLE/PLOT,旧写实水彩且与scene1像素级重复,参考scene11新水粉风重绘12岁红脸颊少年林蹲在鹅卵石河岸边专注观察水流绕过圆石
+P1,story_004,竹桥小发明家,scene4.jpg,public\illustrations\story_004\scene4.jpg,必重画,STYLE/PLOT,旧写实水彩且正在画草图窗外却已出现完工拱桥,参考scene11新水粉风重绘阳光木工作台前，林在手绘本上绘制拱形竹桥蓝图（窗外只有翠绿群山无桥）
+P1,story_004,竹桥小发明家,scene5.jpg,public\illustrations\story_004\scene5.jpg,必重画,STYLE/PLOT,旧写实水彩+复用scene1现成桥+河滩生硬立砖墙,参考scene11新水粉风重绘林向围坐倾听的乡亲们举起装满河石的小竹笼模型讲解透水原理
+P1,story_004,竹桥小发明家,scene6.jpg,public\illustrations\story_004\scene6.jpg,必重画,STYLE,旧写实钢笔水彩风与scene11割裂,参考scene11新水粉风重绘乡亲们齐心协力砍伐收集青竹竿和光滑河石
+P1,story_004,竹桥小发明家,scene7.jpg,public\illustrations\story_004\scene7.jpg,必重画,STYLE,旧写实钢笔水彩风与scene11割裂,参考scene11新水粉风重绘老少乡亲在河岸并肩编织坚固圆筒大竹笼并装满灰鹅卵石
+P1,story_004,竹桥小发明家,scene8.jpg,public\illustrations\story_004\scene8.jpg,必重画,STYLE/PLOT,旧写实水彩且远景仍残留穿帮现成桥梁,参考scene11新水粉风重绘木匠与乡亲们在透水石笼桥墩上架起崭新的拱形竹编步道
+P1,story_004,竹桥小发明家,scene9.jpg,public\illustrations\story_004\scene9.jpg,必重画,STYLE/PLOT,旧写实水彩+竹桥错架在实心石墩上而石笼被排在岸边,参考scene11新水粉风重绘乌云暴雨倾盆之夜，建在石笼桥墩上的拱形竹桥稳稳迎接洪水考验
+P1,story_004,竹桥小发明家,scene10.jpg,public\illustrations\story_004\scene10.jpg,必重画,STYLE/PLOT,旧写实水彩且第三次复刻蹲地看草鞋姿态，不符暴雨后欣喜仰望竹桥剧情,参考scene11新水粉风重绘黎明放晴，奔涌河水顺畅穿过石笼桥墩，林站在岸边欣喜望向安然无恙的新竹桥
+P2,l1_classic_02,狮子和老鼠,scene7.jpg,public\illustrations\l1_classic_02\scene7.jpg,建议优化,PLOT,狮子被猎人绳网困住时表情仍在开心微笑,改为狮子陷入绳网着急皱眉挣扎的表情
+P2,l1_cn_01,司马光砸缸,scene11.jpg,public\illustrations\l1_cn_01\scene11.jpg,建议优化,DEFECT,砸破后的大石缸比例缩水成膝盖高迷你花盆且水从缸顶漫出,保持高过儿童头顶的大石缸比例，水流从底部砸破的大豁口哗哗涌出，落水红衣男孩安全获救
+P2,l1_tech_01,没有司机的无人驾驶巴士,scene5.jpg,public\illustrations\l1_tech_01\scene5.jpg,建议优化,PLOT,爸爸独自端坐前排正中手扶前方易被误认为司机,爸爸与女孩并肩坐在中后排乘客座，突出车头空无驾驶座、车顶雷达发散金色探测波
+P2,l1_tech_01,没有司机的无人驾驶巴士,scene11.jpg,public\illustrations\l1_tech_01\scene11.jpg,建议优化,PLOT/CHAR,与scene1雷同且下车的是陌生橙衣男孩,改为黄衣女孩牵着爸爸的手微笑着从打开的巴士玻璃门步下站台
+P2,l1_tech_02,火星探测车的奇妙第一天,scene3.jpg,public\illustrations\l1_tech_02\scene3.jpg,建议优化,CHAR,两侧太阳能板变形为蝴蝶翅膀造型与他幕不连贯,保持矩形平板折叠展开的蓝色太阳能板外形吸收金色阳光
+P2,l2_classic_01,丑小鸭,scene10.jpg,public\illustrations\l2_classic_01\scene10.jpg,建议优化,CHAR/PLOT,春季湖畔仍是深灰鸭导致下一幕突变纯白天鹅缺乏过渡,改为从背影/侧面展翅飞向湖面、羽毛已透出雪白光泽留出揭示悬念
+P2,l2_classic_03,皇帝的新装,scene10.jpg,public\illustrations\l2_classic_03\scene10.jpg,建议优化,PLOT/DEFECT,诚实小男孩背对皇帝手指指向右侧空白人群,小男孩面向广场中的皇帝清脆伸手指着皇帝喊出真相
+P2,l2_cn_03,愚公移山,scene9.jpg,public\illustrations\l2_cn_03\scene9.jpg,建议优化,CHAR,智叟从微胖灰白须老者突变为瘦削黑发八字胡中年,参考scene7的圆脸灰白须智叟形象保持连贯
+P2,l2_pixel_02,像素世界②：矿洞钻石救援,scene4.jpg,public\illustrations\l2_pixel_02\scene4.jpg,建议优化,CHAR,尚未开采钻石却提前手持发光蓝钻石镐,改为亚历克斯仍手持灰色铁镐惊喜发现岩壁蓝钻石矿
+P2,l2_tech_01,2040 年的 AI 学习伙伴,scene2.jpg,public\illustrations\l2_tech_01\scene2.jpg,建议优化,PLOT,与scene1房间书桌构图高度雷同缺乏分镜变化,改为全息猫头鹰小星漂浮在打开的笔记本上方的温馨近景特写
+P2,l2_tech_02,太空站里的空中菜园,scene5.jpg,public\illustrations\l2_tech_02\scene5.jpg,建议优化,CHAR,男宇航员漏画标志性圆框眼镜,为男宇航员补上与其余幕一致的圆框眼镜
+P2,l3_classic_02,爱丽丝梦游仙境：疯狂茶会,scene9.jpg,public\illustrations\l3_classic_02\scene9.jpg,建议优化,CHAR/DEFECT,疯帽匠外套突变为五彩格子西装且空椅座面上摆热茶,恢复橄榄绿补丁外套并移除椅面上的茶杯
+P2,l3_cn_02,草船借箭,scene2.jpg,public\illustrations\l3_cn_02\scene2.jpg,建议优化,PLOT,与scene1略雷同且说“三天”却比两根手指,改为近景特写，诸葛亮从容微笑伸出三根手指承诺三天造箭
+P2,l2_02,秘密树屋侦探社,scene3.jpg,public\illustrations\l2_02\scene3.jpg,建议优化,PLOT/DEFECT,林阿姨直接站在高空树屋门口拉铃违背树下设定,改为俯视/仰视视角：林阿姨站在高大橡树树干下方地面拉动垂下的绳铃
+P2,l2_02,秘密树屋侦探社,scene4.jpg,public\illustrations\l2_02\scene4.jpg,建议优化,STYLE/DEFECT,背景沿用旧水彩底图且人物相对木门比例偏大,统一为新水粉风树屋并修正门与人物的正常比例
+P2,l2_02,秘密树屋侦探社,scene10.jpg,public\illustrations\l2_02\scene10.jpg,建议优化,CHAR/PLOT,麦克斯换竖条纹马甲且两男孩各举一把大银勺（剧情仅一把）,保持麦克斯横条纹长袖，仅一名孩子归还一把银勺给惊喜的林阿姨
+P2,l2_08,玩滑板的小乌龟逆袭记,scene2.jpg,public\illustrations\l2_08\scene2.jpg,建议优化,STYLE,延续旧版水彩画风（与本册P1同步整本升级为新水粉风最佳）,基于全新水粉scene1统一风格重绘
+P2,l2_08,玩滑板的小乌龟逆袭记,scene3.jpg,public\illustrations\l2_08\scene3.jpg,建议优化,STYLE,延续旧水彩风并复用scene1背景模板,基于全新水粉scene1重绘小乌龟发现滑板和浅蓝头盔
+P2,l2_08,玩滑板的小乌龟逆袭记,scene4.jpg,public\illustrations\l2_08\scene4.jpg,建议优化,STYLE,延续旧版水彩画风,基于全新水粉scene1重绘小乌龟第一次踩滑板摔进草丛不放弃
+P2,l2_08,玩滑板的小乌龟逆袭记,scene5.jpg,public\illustrations\l2_08\scene5.jpg,建议优化,STYLE,延续旧版水彩画风,基于全新水粉scene1重绘清晨薄雾中刻苦练习滑行
+P2,l2_08,玩滑板的小乌龟逆袭记,scene7.jpg,public\illustrations\l2_08\scene7.jpg,建议优化,STYLE,延续旧水彩风并复用scene1背景，手部紧贴兔子胸口,基于全新水粉scene1重绘森林滑板大赛起跑线整装待发
+P2,l2_08,玩滑板的小乌龟逆袭记,scene9.jpg,public\illustrations\l2_08\scene9.jpg,建议优化,STYLE/PLOT,旧水彩且木坡道被画在身后未体现飞跃腾空,基于全新水粉scene1重绘小乌龟踩滑板腾空飞跃小木坡道的动感瞬间
+P2,l2_08,玩滑板的小乌龟逆袭记,scene11.jpg,public\illustrations\l2_08\scene11.jpg,建议优化,STYLE,延续旧版水彩画风,基于全新水粉scene1重绘骄傲领奖与热烈鼓掌的兔子松鼠们
+P2,l2_08,玩滑板的小乌龟逆袭记,scene12.jpg,public\illustrations\l2_08\scene12.jpg,建议优化,STYLE,延续旧水彩风并复用scene1背景模板,基于全新水粉scene1重绘夕阳下自信飞驰的温暖结尾
+P2,l2_12,沙漠之舟：神奇的骆驼,scene2.jpg,public\illustrations\l2_12\scene2.jpg,建议优化,PLOT,骆驼姿态照搬旧scene1（若重画scene1后可保留或顺手换角度）,若已重画scene1解除重复则本幕可保留
+P2,l2_12,沙漠之舟：神奇的骆驼,scene5.jpg,public\illustrations\l2_12\scene5.jpg,建议优化,PLOT/DEFECT,眼角画成挂着透明眼泪水滴不像防沙透明眼睑,改为柔和半透明护目微光挡住飞沙颗粒的清晰表达
+P2,l2_12,沙漠之舟：神奇的骆驼,scene7.jpg,public\illustrations\l2_12\scene7.jpg,建议优化,DEFECT/PLOT,蓝水滴与红叉分开悬浮表意略生硬,将简洁红叉清晰叠在水滴上或改用驼峰金色能量微光图解
+P2,l2_12,沙漠之舟：神奇的骆驼,scene12.jpg,public\illustrations\l2_12\scene12.jpg,建议优化,PLOT,透明模型把骆驼腹腔画成沙漠海浪而非鼻腔空气过滤结构,改为科学工作室里展示仿生波浪空气过滤网与可爱骆驼绘本图解
+P2,l3_11,302 教室的失踪奖杯案,scene11.jpg,public\illustrations\l3_11\scene11.jpg,建议优化,PLOT/DEFECT,复制scene10同学举横幅构图，未体现贴挂在302教室门外,改为同学俩笑着把彩色祝贺画贴挂在302教室门旁的展示板上（无文字）
+P2,story_004,竹桥小发明家,scene12.jpg,public\illustrations\story_004\scene12.jpg,建议优化,STYLE/PLOT,偏旧版硬线水彩且背景竹桥突变为带屋顶木廊桥,参考scene11新水粉风保持露天拱形石笼竹桥与少年林微笑远眺

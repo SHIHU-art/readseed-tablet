@@ -1,0 +1,131 @@
+name: Build ReadSeed Android APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      version_name:
+        description: 'APK 版本号（例如 1.0.0、1.1.0，覆盖安装时请递增）'
+        required: false
+        default: '1.0.0'
+      create_release:
+        description: '同时发布到 GitHub Releases（方便平板直接扫码/点击下载）'
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install npm dependencies
+        run: npm ci
+
+      - name: Cache generated neural MP3 voice packs
+        uses: actions/cache@v4
+        with:
+          path: public/audio
+          key: readseed-audio-${{ hashFiles('src/data/builtinBooks.ts', 'src/data/storiesL1.ts', 'src/data/storiesL2.ts', 'src/data/storiesL3.ts', 'scripts/generate-audio.mjs') }}
+          restore-keys: |
+            readseed-audio-
+
+      - name: Ensure all 4 neural voice MP3 packs exist
+        run: node scripts/generate-audio.mjs
+
+      - name: Run unit tests (dictionary 100% + audio + library checks)
+        run: npm run test
+
+      - name: Build web bundle for Android APK (no SW cache)
+        run: npm run build:android
+
+      - name: Sync web assets to Capacitor Android project
+        run: npx cap sync android
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Setup Gradle cache
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Cache fallback debug keystore for consistent signing
+        if: ${{ env.HAS_SECRET != 'true' }}
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: readseed-fallback-keystore-v1
+
+      - name: Prepare signing keystore (if configured in Secrets)
+        id: signing
+        env:
+          KEYSTORE_B64: ${{ secrets.READSEED_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 --decode > android/app/readseed-release.keystore
+            echo "keystore_path=$GITHUB_WORKSPACE/android/app/readseed-release.keystore" >> $GITHUB_OUTPUT
+            echo "Using persistent release keystore from Secrets (supports seamless overwrite upgrades)."
+          else
+            echo "No READSEED_KEYSTORE_BASE64 secret set; falling back to consistent debug signing."
+          fi
+
+      - name: Build Android APK
+        working-directory: android
+        env:
+          READSEED_VERSION_CODE: ${{ github.run_number }}
+          READSEED_VERSION_NAME: ${{ inputs.version_name || '1.0.0' }}
+          READSEED_KEYSTORE_PATH: ${{ steps.signing.outputs.keystore_path }}
+          READSEED_KEYSTORE_PASSWORD: ${{ secrets.READSEED_KEYSTORE_PASSWORD }}
+          READSEED_KEY_ALIAS: ${{ secrets.READSEED_KEY_ALIAS }}
+          READSEED_KEY_PASSWORD: ${{ secrets.READSEED_KEY_PASSWORD }}
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease
+
+      - name: Rename output APK cleanly
+        id: apk
+        env:
+          VERSION_NAME: ${{ inputs.version_name || '1.0.0' }}
+        run: |
+          mkdir -p release-output
+          APK_NAME="ReadSeed-v${VERSION_NAME}-build${{ github.run_number }}.apk"
+          cp android/app/build/outputs/apk/release/app-release*.apk "release-output/${APK_NAME}"
+          echo "apk_name=${APK_NAME}" >> $GITHUB_OUTPUT
+          echo "apk_path=release-output/${APK_NAME}" >> $GITHUB_OUTPUT
+          ls -lh "release-output/${APK_NAME}"
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ReadSeed-Android-APK-v${{ inputs.version_name || '1.0.0' }}
+          path: ${{ steps.apk.outputs.apk_path }}
+          retention-days: 90
+
+      - name: Publish to GitHub Releases
+        if: ${{ inputs.create_release != false }}
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ inputs.version_name || '1.0.0' }}-b${{ github.run_number }}
+          name: ReadSeed 读籽 v${{ inputs.version_name || '1.0.0' }} (Build ${{ github.run_number }})
+          body: |
+            ### ReadSeed 读籽 · 小学英语分级阅读平板 App
+            - 内置 **50 本** L1–L4 精选 **12 幕精装绘本**（共 **600 张**参考水粉画风高清插画，世界经典/中国经典/未来AI与宇宙/像素世界三部曲/硬核科普）
+            - 内置 **4 套自然童声/女声离线 MP3 音色包**（3,196 条音频）+ 歌词式逐句同步进度条与柔和运镜
+            - 支持 **100% 离线点词查义 + 生词本翻转闪卡 + `.zip` 外部绘本导入**
+            - 平板横屏锁定，**后续新版本可直接覆盖安装，自动保留阅读进度与生词本**
+          files: ${{ steps.apk.outputs.apk_path }}

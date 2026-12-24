@@ -1,0 +1,41 @@
+{
+  "styleReference": "docs/art-style-reference.jpg",
+  "stylePrompt": "Modern whimsical editorial children's picture book illustration (4:3 landscape, flat-yet-textured gouache and dry-brush chalk/crayon grain, delicate dark-brown ink outlines, adorable big expressive eyes, rosy blushed cheeks, warm mustard-yellow/coral-red/sage-teal/olive-green/airy cream-white palette, strictly NO text, NO letters, NO numbers, NO watermarks).",
+  "priorityQueue": [
+    {
+      "bookId": "l1_tech_01",
+      "titleZh": "没有司机的无人驾驶巴士",
+      "targetScenes": 12,
+      "alreadyCompleted": [
+        { "finalScene": 1, "sentenceId": "s1", "currentFile": "public/illustrations/l1_tech_01/scene1.jpg" },
+        { "finalScene": 2, "sentenceId": "s2", "currentFile": "public/illustrations/l1_tech_01/scene2.jpg" },
+        { "finalScene": 5, "sentenceId": "s5", "currentFile": "public/illustrations/l1_tech_01/scene3.jpg" },
+        { "finalScene": 8, "sentenceId": "s8", "currentFile": "public/illustrations/l1_tech_01/scene4.jpg" },
+        { "finalScene": 11, "sentenceId": "s11", "currentFile": "public/illustrations/l1_tech_01/scene5.jpg" }
+      ],
+      "remainingToDraw": [
+        { "finalScene": 3, "sentenceId": "s3", "prefix": "l1_tech_01_f3", "scene": "Interior view of the bright cozy smart bus looking toward the big curved front windshield; NO driver's seat and NO steering wheel, just a clean open curved windowsill looking out at green park trees; the girl in yellow coat points forward in happy astonishment while Dad smiles beside her." },
+        { "finalScene": 4, "sentenceId": "s4", "prefix": "l1_tech_01_f4", "scene": "Cozy sunlit interior of the moving smart bus; the girl in yellow coat sits beside Dad tilting her head curiously looking up at him, while Dad smiles kindly and points upward toward the bus roof; lush green park trees glide past the window." },
+        { "finalScene": 6, "sentenceId": "s6", "prefix": "l1_tech_01_f6", "scene": "Inside the smart bus, the girl in yellow coat and Dad look happily at a smooth cream-framed screen on the wall showing a whimsical pictorial 3D mini-map with tiny illustrated mint cars, little olive trees, and glowing golden dotted paths (pure visual icons ONLY, ZERO text/numbers)." },
+        { "finalScene": 7, "sentenceId": "s7", "prefix": "l1_tech_01_f7", "scene": "Sunny tree-lined science park street view; the cute fluffy cream-and-caramel puppy trots playfully onto the white zebra crosswalk ahead with wagging tail while its owner in olive coat and mustard scarf follows holding the red leash; the rounded sage-teal self-driving bus approaches gently from a safe distance." },
+        { "finalScene": 9, "sentenceId": "s9", "prefix": "l1_tech_01_f9", "scene": "The cute fluffy puppy and its smiling owner stand safely on the sunny sidewalk waving warmly as the sage-teal smart bus glides smoothly forward past the crosswalk along the flower-lined green avenue." },
+        { "finalScene": 10, "sentenceId": "s10", "prefix": "l1_tech_01_f10", "scene": "Peaceful sunlit side-view of the rounded sage-teal electric smart bus gliding quietly down a lush green park road surrounded by floating golden sparkles, fresh leaves, coral wildflowers, tiny butterflies, and cheerful little birds fluttering right beside the bus (pure clean air, zero exhaust)." },
+        { "finalScene": 12, "sentenceId": "s12", "prefix": "l1_tech_01_f12", "scene": "Warm golden-hour sunset scene on the leafy science park boulevard; the adorable girl in her yellow coat holds Dad's hand waving happily goodbye as the cute sage-teal self-driving bus rolls cheerfully along the curved park street toward eco-friendly garden buildings under a warm creamy golden sky." }
+      ]
+    },
+    {
+      "bookId": "l2_cn_01",
+      "titleZh": "美猴王大闹蟠桃园",
+      "targetScenes": 12,
+      "alreadyCompletedCount": 4,
+      "remainingCount": 8
+    },
+    {
+      "bookId": "l3_tech_01",
+      "titleZh": "2050 年 AI 智能城市的一天",
+      "targetScenes": 12,
+      "alreadyCompletedCount": 4,
+      "remainingCount": 8
+    }
+  ]
+}

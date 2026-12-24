@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">ReadSeed 读籽</string>
+    <string name="title_activity_main">ReadSeed 读籽</string>
+    <string name="package_name">cn.readseed.tablet</string>
+    <string name="custom_url_scheme">cn.readseed.tablet</string>
+</resources>
