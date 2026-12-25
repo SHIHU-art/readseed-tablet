@@ -7,11 +7,13 @@ def junitVersion = rootProject.ext.junitVersion
 def androidxJunitVersion = rootProject.ext.androidxJunitVersion
 def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
 
-def envVersionCode = System.getenv("READSEED_VERSION_CODE") ? System.getenv("READSEED_VERSION_CODE").toInteger() : 1
-def envVersionName = System.getenv("READSEED_VERSION_NAME") ?: "1.0.0"
+def rawVersionCode = (System.getenv("READSEED_VERSION_CODE") ?: "").trim()
+def envVersionCode = rawVersionCode.isEmpty() ? 1 : rawVersionCode.toInteger()
+def rawVersionName = (System.getenv("READSEED_VERSION_NAME") ?: "").trim()
+def envVersionName = rawVersionName.isEmpty() ? "1.0.0" : rawVersionName
 
-def keystorePath = System.getenv("READSEED_KEYSTORE_PATH")
-def hasReleaseKeystore = keystorePath != null && file(keystorePath).exists()
+def keystorePath = (System.getenv("READSEED_KEYSTORE_PATH") ?: "").trim()
+def hasReleaseKeystore = !keystorePath.isEmpty() && file(keystorePath).exists()
 
 android {
     namespace = "cn.readseed.tablet"
