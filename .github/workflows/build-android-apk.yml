@@ -8,7 +8,7 @@ on:
       version_name:
         description: 'APK 版本号（例如 1.0.0、1.1.0，覆盖安装时请递增）'
         required: false
-        default: '1.0.0'
+        default: '1.1.0'
       create_release:
         description: '同时发布到 GitHub Releases（方便平板直接扫码/点击下载）'
         type: boolean
@@ -40,8 +40,9 @@ jobs:
         with:
           path: public/audio
           save-always: true
-          key: readseed-audio-${{ hashFiles('src/data/builtinBooks.ts', 'src/data/storiesL1.ts', 'src/data/storiesL2.ts', 'src/data/storiesL3.ts', 'scripts/generate-audio.mjs') }}
+          key: readseed-audio-v2-${{ hashFiles('src/data/builtinBooks.ts', 'src/data/storiesL1.ts', 'src/data/storiesL2.ts', 'src/data/storiesL3.ts', 'src/data/dictionary*.ts', 'scripts/generate-audio.mjs') }}
           restore-keys: |
+            readseed-audio-v2-
             readseed-audio-
 
       - name: Ensure all 4 neural voice MP3 packs exist
@@ -89,7 +90,7 @@ jobs:
         working-directory: android
         env:
           READSEED_VERSION_CODE: ${{ github.run_number }}
-          READSEED_VERSION_NAME: ${{ inputs.version_name || '1.0.0' }}
+          READSEED_VERSION_NAME: ${{ inputs.version_name || '1.1.0' }}
           READSEED_KEYSTORE_PATH: ${{ steps.signing.outputs.keystore_path }}
           READSEED_KEYSTORE_PASSWORD: ${{ secrets.READSEED_KEYSTORE_PASSWORD }}
           READSEED_KEY_ALIAS: ${{ secrets.READSEED_KEY_ALIAS }}
@@ -101,7 +102,7 @@ jobs:
       - name: Rename output APK cleanly
         id: apk
         env:
-          VERSION_NAME: ${{ inputs.version_name || '1.0.0' }}
+          VERSION_NAME: ${{ inputs.version_name || '1.1.0' }}
         run: |
           mkdir -p release-output
           APK_NAME="ReadSeed-v${VERSION_NAME}-build${{ github.run_number }}.apk"
@@ -113,7 +114,7 @@ jobs:
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: ReadSeed-Android-APK-v${{ inputs.version_name || '1.0.0' }}
+          name: ReadSeed-Android-APK-v${{ inputs.version_name || '1.1.0' }}
           path: ${{ steps.apk.outputs.apk_path }}
           retention-days: 90
 
@@ -121,12 +122,13 @@ jobs:
         if: ${{ inputs.create_release != false }}
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v${{ inputs.version_name || '1.0.0' }}-b${{ github.run_number }}
-          name: ReadSeed 读籽 v${{ inputs.version_name || '1.0.0' }} (Build ${{ github.run_number }})
+          tag_name: v${{ inputs.version_name || '1.1.0' }}-b${{ github.run_number }}
+          name: ReadSeed 读籽 v${{ inputs.version_name || '1.1.0' }} (Build ${{ github.run_number }})
           body: |
-            ### ReadSeed 读籽 · 小学英语分级阅读平板 App
-            - 内置 **50 本** L1–L4 精选 **12 幕精装绘本**（共 **600 张**参考水粉画风高清插画，世界经典/中国经典/未来AI与宇宙/像素世界三部曲/硬核科普）
-            - 内置 **4 套自然童声/女声离线 MP3 音色包**（3,196 条音频）+ 歌词式逐句同步进度条与柔和运镜
-            - 支持 **100% 离线点词查义 + 生词本翻转闪卡 + `.zip` 外部绘本导入**
-            - 平板横屏锁定，**后续新版本可直接覆盖安装，自动保留阅读进度与生词本**
+            ### ReadSeed 读籽 v1.1.0 · 小学英语分级阅读平板 App
+            - **新增阅读随机轻音乐**：内置 5 首舒缓离线纯音乐，阅读器顶部与设置页支持一键开关、随机换曲，朗读时自动压低背景音量
+            - **新增点词即时发音（100% 离线）**：内置全库 **3,335 个独立英文单词离线 MP3**，点击翻译任何单词立刻自动清晰读出，彻底不依赖安卓系统 TTS
+            - **统一平板桌面 Logo 与启动页**：安卓桌面图标与暖纸色启动页 100% 同步读籽 App 内森林绿发芽书本 Logo
+            - **插画精修升级**：第一篇《熊猫宝宝莫莫》全套重绘为黑白大熊猫宝宝；并完成 10 处高优先级质检插画精修
+            - 平板横屏锁定，**直接覆盖安装即可升级，自动保留阅读进度与生词本**
           files: ${{ steps.apk.outputs.apk_path }}

@@ -11,14 +11,16 @@ const VOICES = [
   { id: 'sonia', voiceName: 'en-GB-SoniaNeural', label: '索尼娅姐姐（英式故事女声）' },
 ];
 
+const WORD_VOICE_NAME = 'en-US-JennyNeural';
 const OUT_ROOT = path.resolve('public', 'audio');
 
-async function loadAllStories() {
+async function loadAllStoriesAndLookup() {
   const tmpFile = path.resolve('scripts', '.stories-bundle.mjs');
   await build({
     stdin: {
       contents: `
         export { BUILTIN_BOOK_MANIFESTS, SAMPLE_ZIP_BOOK_MANIFEST } from './src/data/builtinBooks.ts';
+        export { cleanWordToken, lookupWord } from './src/data/dictionary.ts';
       `,
       resolveDir: process.cwd(),
       loader: 'ts',
@@ -31,16 +33,20 @@ async function loadAllStories() {
   });
   try {
     const mod = await import(`${pathToFileURL(tmpFile).href}?t=${Date.now()}`);
-    return [...mod.BUILTIN_BOOK_MANIFESTS, mod.SAMPLE_ZIP_BOOK_MANIFEST];
+    return {
+      stories: [...mod.BUILTIN_BOOK_MANIFESTS, mod.SAMPLE_ZIP_BOOK_MANIFEST],
+      cleanWordToken: mod.cleanWordToken,
+      lookupWord: mod.lookupWord,
+    };
   } finally {
     await fs.unlink(tmpFile).catch(() => {});
   }
 }
 
-async function fileExistsNonEmpty(filePath) {
+async function fileExistsNonEmpty(filePath, minBytes = 800) {
   try {
     const stat = await fs.stat(filePath);
-    return stat.size > 800;
+    return stat.size > minBytes;
   } catch {
     return false;
   }
@@ -87,7 +93,7 @@ async function runPool(items, concurrency, worker) {
 }
 
 async function main() {
-  const stories = await loadAllStories();
+  const { stories, cleanWordToken, lookupWord } = await loadAllStoriesAndLookup();
   const tasks = [];
   const timingsByVoice = {};
   for (const v of VOICES) timingsByVoice[v.id] = {};
@@ -140,11 +146,41 @@ async function main() {
     }
   }
 
+  // Collect every unique English word + canonical dictionary lemma across all stories for offline tap-to-pronounce!
+  const uniqueWords = new Set();
+  for (const story of stories) {
+    for (const page of story.pages) {
+      for (const s of page.sentences) {
+        const tokens = s.en.match(/[A-Za-z]+(?:['’-][A-Za-z]+)*/g) || [];
+        for (const raw of tokens) {
+          const cleaned = cleanWordToken(raw)
+            .toLowerCase()
+            .replace(/[^a-z-]/g, '');
+          if (cleaned) uniqueWords.add(cleaned);
+          const hit = lookupWord(raw);
+          const lemma = (hit.entry?.word || '').toLowerCase().replace(/[^a-z-]/g, '');
+          if (lemma) uniqueWords.add(lemma);
+        }
+      }
+    }
+  }
+
+  for (const word of Array.from(uniqueWords).sort()) {
+    tasks.push({
+      voice: { id: 'words', voiceName: WORD_VOICE_NAME },
+      storyId: '_words',
+      sentenceId: word,
+      text: word,
+      minBytes: 450,
+      outFile: path.join(OUT_ROOT, 'words', `${word}.mp3`),
+    });
+  }
+
   let skipped = 0;
   let generated = 0;
   const todo = [];
   for (const task of tasks) {
-    if (await fileExistsNonEmpty(task.outFile)) {
+    if (await fileExistsNonEmpty(task.outFile, task.minBytes || 800)) {
       skipped += 1;
     } else {
       todo.push(task);
@@ -152,7 +188,7 @@ async function main() {
   }
 
   console.log(
-    `Stories: ${stories.length} | Total tracks: ${tasks.length} | Already cached: ${skipped} | To generate: ${todo.length}`
+    `Stories: ${stories.length} | Unique words: ${uniqueWords.size} | Total tracks: ${tasks.length} | Already cached: ${skipped} | To generate: ${todo.length}`
   );
 
   await runPool(todo, 12, async (task) => {

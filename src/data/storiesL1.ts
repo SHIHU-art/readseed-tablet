@@ -6,20 +6,20 @@ export const STORIES_L1: BookManifest[] = [
   {
     id: 'story_001',
     title: "Momo the Little Panda's Forest Adventure",
-    titleZh: '小熊猫莫莫的竹林大冒险',
+    titleZh: '熊猫宝宝莫莫的竹林大冒险',
     level: 1,
     gradeLabel: '一年级 · 启蒙',
     category: '热门冒险',
     author: 'ReadSeed Studio',
-    description: '成都竹林里的小熊猫莫莫帮迷路小红鸟寻找温暖鸟巢，四幕完整冒险学会日常英语。',
+    description: '成都竹林里的黑白熊猫宝宝莫莫帮迷路小红鸟寻找温暖鸟巢，十二幕完整冒险学会日常英语。',
     cover: '/illustrations/story_001/scene1.jpg',
     pages: [
       {
         pageNumber: 1,
         image: '/illustrations/story_001/scene1.jpg',
-        sceneVisual: { backdrop: 'bamboo_forest', subjects: ['panda', 'sun', 'bird'], captionZh: '清晨阳光洒满成都竹林，小熊猫莫莫伸懒腰开启新一天' },
+        sceneVisual: { backdrop: 'bamboo_forest', subjects: ['panda', 'sun', 'bird'], captionZh: '清晨阳光洒满成都竹林，熊猫宝宝莫莫伸懒腰开启新一天' },
         sentences: [
-          { id: 's1', en: 'Good morning! My name is Momo, a little panda in Chengdu.', zh: '早上好！我叫莫莫，是一只住在成都的小熊猫。' },
+          { id: 's1', en: 'Good morning! My name is Momo, a little panda in Chengdu.', zh: '早上好！我叫莫莫，是一只住在成都的黑白熊猫宝宝。' },
           { id: 's2', en: 'The warm sun shines bright through the tall green bamboo.', zh: '温暖的太阳透过高高的绿竹明亮照耀。' },
           { id: 's3', en: 'I wake up early and stretch my fuzzy black paws.', zh: '我早早醒来，伸了个大大的懒腰。' },
         ],

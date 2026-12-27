@@ -5,9 +5,11 @@ import {
   Eye,
   EyeOff,
   Gauge,
+  Music,
   Pause,
   Play,
   RotateCcw,
+  Shuffle,
   SkipBack,
   SkipForward,
   Sparkles,
@@ -18,6 +20,7 @@ import { AssetImage } from './AssetImage';
 import { WordLookupCard } from './WordLookupCard';
 import { cleanWordToken, lookupWord } from '../data/dictionary';
 import { audioPlayer } from '../services/audioPlayer';
+import { bgmPlayer, type BgmTrackInfo } from '../services/bgmPlayer';
 import {
   LEVEL_META,
   VOICE_PACKS,
@@ -119,6 +122,7 @@ export function ReaderView({
   const [showCompleteModal, setShowCompleteModal] = useState(false);
   const [wordsAddedInSession, setWordsAddedInSession] = useState(0);
   const [audioNotice, setAudioNotice] = useState<string | null>(null);
+  const [bgmTrack, setBgmTrack] = useState<BgmTrackInfo | null>(null);
 
   const accumulatedSecondsRef = useRef(initialProgress?.readingSeconds || 0);
   const completedRef = useRef(Boolean(initialProgress?.completed));
@@ -305,6 +309,27 @@ export function ReaderView({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Gentle random background light music lifecycle + automatic voice ducking
+  useEffect(() => {
+    const unsubscribe = bgmPlayer.subscribe(setBgmTrack);
+    return () => {
+      unsubscribe();
+      bgmPlayer.stop();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (preferences.bgmEnabled) {
+      bgmPlayer.startRandom();
+    } else {
+      bgmPlayer.stop();
+    }
+  }, [preferences.bgmEnabled]);
+
+  useEffect(() => {
+    bgmPlayer.setDucked((isPlaying && !isPaused) || Boolean(lookupState));
+  }, [isPlaying, isPaused, lookupState]);
+
   // Reading duration timer + cleanup on unmount
   useEffect(() => {
     const timer = window.setInterval(() => {
@@ -373,7 +398,34 @@ export function ReaderView({
     }
     const result = lookupWord(rawWord);
     if (!result.normalized) return;
+    // Speak immediately inside the click gesture so Android WebView / mobile browsers always play audio
+    audioPlayer.speakWord(
+      result.query,
+      {
+        rate: preferences.speechRate,
+        voicePack: preferences.voicePack,
+        voiceUri: preferences.preferredVoiceUri,
+      },
+      result.matchedLemma || result.entry?.word
+    );
     setLookupState({ result, sentenceEn });
+  };
+
+  const handleToggleBgm = () => {
+    const next = !preferences.bgmEnabled;
+    onUpdatePreferences({ bgmEnabled: next });
+    if (next) {
+      bgmPlayer.startRandom();
+    } else {
+      bgmPlayer.stop();
+    }
+  };
+
+  const handleShuffleBgm = () => {
+    if (!preferences.bgmEnabled) {
+      onUpdatePreferences({ bgmEnabled: true });
+    }
+    bgmPlayer.nextRandomTrack();
   };
 
   const handleWordSaveToggle = (entry: VocabEntry) => {
@@ -403,7 +455,10 @@ export function ReaderView({
   );
 
   return (
-    <div className={`reader-shell font-${preferences.fontSize}`}>
+    <div
+      className={`reader-shell font-${preferences.fontSize}`}
+      onPointerDown={() => bgmPlayer.ensureUnlocked()}
+    >
       {/* Slim Top Reader Bar */}
       <header className="reader-topbar">
         <div className="reader-title-group">
@@ -412,6 +467,7 @@ export function ReaderView({
             className="btn btn-secondary"
             onClick={() => {
               audioPlayer.stop();
+              bgmPlayer.stop();
               persistProgress(activeIndex);
               onExit();
             }}
@@ -441,6 +497,33 @@ export function ReaderView({
         </div>
 
         <div className="reader-controls">
+          <button
+            type="button"
+            className={`control-chip ${preferences.bgmEnabled ? 'active' : ''}`}
+            onClick={handleToggleBgm}
+            title={
+              preferences.bgmEnabled
+                ? `轻音乐播放中：${bgmTrack?.name || '随机轻音乐'}（点击关闭）`
+                : '开启阅读随机轻音乐'
+            }
+          >
+            <Music size={15} />
+            {preferences.bgmEnabled ? bgmTrack?.name || '轻音乐' : '轻音乐关'}
+          </button>
+
+          {preferences.bgmEnabled && (
+            <button
+              type="button"
+              className="control-chip"
+              onClick={handleShuffleBgm}
+              title="随机换一首轻音乐"
+              aria-label="随机换一首轻音乐"
+              style={{ padding: '0 10px' }}
+            >
+              <Shuffle size={15} />
+            </button>
+          )}
+
           <button
             type="button"
             className={`control-chip ${showAllZh ? 'active' : ''}`}
@@ -775,12 +858,17 @@ export function ReaderView({
           isSaved={savedWordsSet.has(
             (lookupState.result.entry?.word || lookupState.result.normalized).toLowerCase()
           )}
-          onSpeak={(w) =>
-            audioPlayer.speakWord(w, {
-              rate: preferences.speechRate,
-              voicePack: preferences.voicePack,
-              voiceUri: preferences.preferredVoiceUri,
-            })
+          autoSpeakOnMount={false}
+          onSpeak={(w, lemma) =>
+            audioPlayer.speakWord(
+              w,
+              {
+                rate: preferences.speechRate,
+                voicePack: preferences.voicePack,
+                voiceUri: preferences.preferredVoiceUri,
+              },
+              lemma
+            )
           }
           onToggleSave={handleWordSaveToggle}
           onClose={() => setLookupState(null)}

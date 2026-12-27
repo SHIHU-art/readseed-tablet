@@ -6,7 +6,7 @@ import { STORIES_L3 } from './storiesL3';
 import { applyAvailableCinemaScenes } from './cinemaExpander';
 import type { BookManifest, BookRecord } from '../types/models';
 
-export const BUILTIN_SCHEMA_VERSION = 6;
+export const BUILTIN_SCHEMA_VERSION = 7;
 
 const STORY_L4_BAMBOO_BRIDGE: BookManifest = {
   id: 'story_004',

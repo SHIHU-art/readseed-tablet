@@ -7,6 +7,7 @@ export const DEFAULT_PREFERENCES: UserPreferences = {
   fontSize: 'md',
   speechRate: 0.9,
   autoPlayOnTurn: false,
+  bgmEnabled: true,
   voicePack: 'ana',
   preferredVoiceUri: '',
 };
@@ -35,6 +36,10 @@ export function loadPreferences(): UserPreferences {
         typeof parsed.autoPlayOnTurn === 'boolean'
           ? parsed.autoPlayOnTurn
           : DEFAULT_PREFERENCES.autoPlayOnTurn,
+      bgmEnabled:
+        typeof parsed.bgmEnabled === 'boolean'
+          ? parsed.bgmEnabled
+          : DEFAULT_PREFERENCES.bgmEnabled,
       voicePack:
         parsed.voicePack && VALID_VOICE_PACKS.includes(parsed.voicePack)
           ? parsed.voicePack

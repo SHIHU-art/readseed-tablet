@@ -6,7 +6,7 @@
 3. 放好后双击项目根目录的【一键接入新插画.bat】，软件会自动转格式、压缩并自动升级该书的幕数！
 ========================================================================
 
-[12/12]  story_001         L1 | 热门冒险　　 | 小熊猫莫莫的竹林大冒险 (Momo the Little Panda's Forest Adventure)
+[11/12]  story_001         L1 | 热门冒险　　 | 熊猫宝宝莫莫的竹林大冒险 (Momo the Little Panda's Forest Adventure)
 [12/12]  l1_classic_01     L1 | 世界经典　　 | 龟兔赛跑 (The Tortoise and the Hare)
 [12/12]  l1_classic_02     L1 | 世界经典　　 | 狮子和老鼠 (The Lion and the Mouse)
 [12/12]  l1_classic_03     L1 | 世界经典　　 | 三只小猪 (The Three Little Pigs)
@@ -57,4 +57,4 @@
 [12/12]  l3_06             L3 | 硬核科普　　 | 海洋智多星：章鱼的隐身术 (How Octopuses Hide in the Sea)
 [12/12]  story_004         L4 | 中国经典　　 | 竹桥小发明家 (The Young Inventor of Bamboo Bridge)
 
-总进度：600 / 600 张已就位，剩余 0 张待补画。
+总进度：599 / 600 张已就位，剩余 1 张待补画。

@@ -142,6 +142,22 @@ export function SettingsView({
 
         <div className="setting-row">
           <div>
+            <div className="setting-title">阅读时随机播放轻音乐</div>
+            <div className="setting-desc">开启后进入绘本自动播放舒缓纯音乐，朗读时自动压低背景音量，阅读器顶部也可随时开关或换曲</div>
+          </div>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={preferences.bgmEnabled}
+            className={`toggle-switch ${preferences.bgmEnabled ? 'on' : ''}`}
+            onClick={() => onUpdatePreferences({ bgmEnabled: !preferences.bgmEnabled })}
+          >
+            <span className="toggle-knob" />
+          </button>
+        </div>
+
+        <div className="setting-row">
+          <div>
             <div className="setting-title">打开文章时自动开始全文跟读</div>
             <div className="setting-desc">开启后点开绘本即刻像歌词播放器一样自动伴读</div>
           </div>

@@ -8,7 +8,8 @@ interface WordLookupCardProps {
   sourceBookTitle: string;
   sourceSentence: string;
   isSaved: boolean;
-  onSpeak: (word: string) => void;
+  autoSpeakOnMount?: boolean;
+  onSpeak: (word: string, fallbackLemma?: string) => void;
   onToggleSave: (entry: VocabEntry) => void;
   onClose: () => void;
 }
@@ -19,6 +20,7 @@ export function WordLookupCard({
   sourceBookTitle,
   sourceSentence,
   isSaved,
+  autoSpeakOnMount = true,
   onSpeak,
   onToggleSave,
   onClose,
@@ -27,14 +29,15 @@ export function WordLookupCard({
 
   const canonicalWord = (result.entry?.word || result.normalized).toLowerCase();
   const displayWord = result.entry?.word || result.query;
+  const fallbackLemma = result.matchedLemma || result.entry?.word;
 
   useEffect(() => {
     setCustomMeaning('');
-    if (displayWord) {
-      onSpeak(displayWord);
+    if (autoSpeakOnMount && result.query) {
+      onSpeak(result.query, fallbackLemma);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [displayWord]);
+  }, [result.query]);
 
   const handleSave = () => {
     const entry: VocabEntry = {
@@ -60,7 +63,18 @@ export function WordLookupCard({
       <div className="dict-card" onClick={(e) => e.stopPropagation()}>
         <div className="dict-header">
           <div>
-            <h3 className="dict-word">{result.query}</h3>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+              <h3 className="dict-word">{result.query}</h3>
+              <button
+                type="button"
+                className="mini-action active"
+                onClick={() => onSpeak(result.query, fallbackLemma)}
+                aria-label={`朗读单词 ${result.query}`}
+                title="点击跟读发音"
+              >
+                <Volume2 size={17} />
+              </button>
+            </div>
             <div className="dict-meta">
               {result.entry?.phonetic && <span className="dict-phonetic">{result.entry.phonetic}</span>}
               {result.entry?.pos && <span className="dict-pos">{result.entry.pos}</span>}
@@ -105,7 +119,11 @@ export function WordLookupCard({
         )}
 
         <div className="dict-footer">
-          <button type="button" className="btn btn-secondary" onClick={() => onSpeak(result.query)}>
+          <button
+            type="button"
+            className="btn btn-secondary"
+            onClick={() => onSpeak(result.query, fallbackLemma)}
+          >
             <Volume2 size={18} />
             再读一遍
           </button>

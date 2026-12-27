@@ -519,10 +519,57 @@ class ReadSeedAudioPlayer {
     }
   }
 
-  public speakWord(word: string, opts: PlaybackOptions): void {
+  public speakWord(word: string, opts: PlaybackOptions, fallbackLemma?: string): void {
     this.stop();
     const token = this.playToken;
-    void this.speakViaTtsWithProgress(word, { ...opts, rate: Math.min(0.95, opts.rate) }, token);
+    const cleanKey = word
+      .trim()
+      .toLowerCase()
+      .replace(/^[^a-z]+|[^a-z]+$/g, '')
+      .replace(/['’]s$/, '')
+      .replace(/[^a-z-]/g, '');
+    const lemmaKey = (fallbackLemma || '')
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z-]/g, '');
+
+    void (async () => {
+      const rate = Math.max(0.75, Math.min(1.05, opts.rate));
+
+      if (cleanKey) {
+        const res = await this.playUrlWithProgress(
+          `/audio/words/${cleanKey}.mp3`,
+          false,
+          rate,
+          token,
+          {
+            sentenceId: `word_${cleanKey}`,
+            sentenceIndex: 0,
+            sentenceText: word,
+          }
+        );
+        if (res.ok || token !== this.playToken) return;
+      }
+
+      if (lemmaKey && lemmaKey !== cleanKey) {
+        const res2 = await this.playUrlWithProgress(
+          `/audio/words/${lemmaKey}.mp3`,
+          false,
+          rate,
+          token,
+          {
+            sentenceId: `word_${lemmaKey}`,
+            sentenceIndex: 0,
+            sentenceText: fallbackLemma || word,
+          }
+        );
+        if (res2.ok || token !== this.playToken) return;
+      }
+
+      if (token === this.playToken) {
+        await this.speakViaTtsWithProgress(word, { ...opts, rate: Math.min(0.95, opts.rate) }, token);
+      }
+    })();
   }
 }
 

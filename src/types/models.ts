@@ -158,6 +158,7 @@ export interface UserPreferences {
   fontSize: FontSizeOption;
   speechRate: number;
   autoPlayOnTurn: boolean;
+  bgmEnabled: boolean;
   voicePack: VoicePackId;
   preferredVoiceUri: string;
 }
