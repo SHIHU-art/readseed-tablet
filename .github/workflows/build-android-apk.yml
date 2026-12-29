@@ -6,9 +6,9 @@ on:
   workflow_dispatch:
     inputs:
       version_name:
-        description: 'APK 版本号（例如 1.0.0、1.2.1，覆盖安装时请递增）'
+        description: 'APK 版本号（例如 1.0.0、1.2.2，覆盖安装时请递增）'
         required: false
-        default: '1.2.1'
+        default: '1.2.2'
       create_release:
         description: '同时发布到 GitHub Releases（方便平板直接扫码/点击下载）'
         type: boolean
@@ -89,7 +89,7 @@ jobs:
         working-directory: android
         env:
           READSEED_VERSION_CODE: ${{ github.run_number }}
-          READSEED_VERSION_NAME: ${{ inputs.version_name || '1.2.1' }}
+          READSEED_VERSION_NAME: ${{ inputs.version_name || '1.2.2' }}
           READSEED_KEYSTORE_PATH: ${{ steps.signing.outputs.keystore_path }}
           READSEED_KEYSTORE_PASSWORD: ${{ secrets.READSEED_KEYSTORE_PASSWORD }}
           READSEED_KEY_ALIAS: ${{ secrets.READSEED_KEY_ALIAS }}
@@ -101,7 +101,7 @@ jobs:
       - name: Rename output APK cleanly
         id: apk
         env:
-          VERSION_NAME: ${{ inputs.version_name || '1.2.1' }}
+          VERSION_NAME: ${{ inputs.version_name || '1.2.2' }}
         run: |
           mkdir -p release-output
           APK_NAME="ReadSeed-v${VERSION_NAME}-build${{ github.run_number }}.apk"
@@ -113,7 +113,7 @@ jobs:
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: ReadSeed-Android-APK-v${{ inputs.version_name || '1.2.1' }}
+          name: ReadSeed-Android-APK-v${{ inputs.version_name || '1.2.2' }}
           path: ${{ steps.apk.outputs.apk_path }}
           retention-days: 90
 
@@ -121,10 +121,11 @@ jobs:
         if: ${{ inputs.create_release != false }}
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v${{ inputs.version_name || '1.2.1' }}-b${{ github.run_number }}
-          name: ReadSeed 读籽 v${{ inputs.version_name || '1.2.1' }} (Build ${{ github.run_number }})
+          tag_name: v${{ inputs.version_name || '1.2.2' }}-b${{ github.run_number }}
+          name: ReadSeed 读籽 v${{ inputs.version_name || '1.2.2' }} (Build ${{ github.run_number }})
           body: |
-            ### ReadSeed 读籽 v1.2.1 · 小学英语分级阅读平板 App
+            ### ReadSeed 读籽 v1.2.2 · 小学英语分级阅读平板 App
+            - **彻底修复平板端滑动划词回退为“一个一个单词读”的问题**：在离线 Android APK 中接入 `Web Audio API` 毫秒级平滑原声连读引擎（复用 `timings.json` 词级时间戳 + 淡入淡出包络，100% 离线、与当前绘本/磨耳朵同一真人感音色自然连读），并新增 Android 原生 `TextToSpeech` 兜底桥接，确保任意多词滑动选择与生词本词组复读均整段顺滑朗读
             - **修复平板点词翻译偶尔只发声不弹解释面板的问题**：拦截触控屏松手后的幽灵 `click` 穿透，确保点击句子任意位置单词（包括屏幕边缘）都稳定弹出释义卡片
             - **新一代高拟真朗读音色 + 童声回归**：绘本与磨耳朵升级至新一代真人感神经语音（艾娃姐姐默认推荐、安娜童声回归、艾玛姐姐、霍莉姐姐），原生叙事节奏 1.0x 顺滑播放无机械变速感
             - **升级 4 首轻缓世界名曲伴读轻音乐**：精选帕赫贝尔《卡农》、萨蒂《梦幻钢琴 I / III》、巴赫《C大调前奏曲》4 首轻柔纯钢琴与弦乐世界经典，离线随机轮播并在朗读时自动压低音量

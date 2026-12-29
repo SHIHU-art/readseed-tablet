@@ -47,9 +47,29 @@ interface TimingsV4Payload {
   listen: Record<string, Record<string, Record<string, Array<[number, number]>>>>;
 }
 
+interface ReadSeedNativeTtsBridge {
+  isAvailable: () => boolean;
+  speak: (text: string, langTag: string, rate: number) => boolean;
+  stop: () => void;
+}
+
+declare global {
+  interface Window {
+    ReadSeedNativeTts?: ReadSeedNativeTtsBridge;
+    webkitAudioContext?: typeof AudioContext;
+    Capacitor?: {
+      isNativePlatform?: () => boolean;
+    };
+  }
+}
+
 class ReadSeedAudioPlayer {
   private sharedAudio: HTMLAudioElement | null = null;
   private preloadAudio: HTMLAudioElement | null = null;
+  private audioCtx: AudioContext | null = null;
+  private activeClipSource: AudioBufferSourceNode | null = null;
+  private activeClipGain: GainNode | null = null;
+  private clipBufferCache = new Map<string, AudioBuffer>();
   private liveTtsBlobCache = new Map<string, string>();
   private liveTtsAvailable: boolean | null = null;
   private currentAudioUrl: string | null = null;
@@ -70,22 +90,75 @@ class ReadSeedAudioPlayer {
     }
   }
 
+  private isNativeApp(): boolean {
+    if (typeof window === 'undefined') return false;
+    return Boolean(window.ReadSeedNativeTts || window.Capacitor?.isNativePlatform?.());
+  }
+
+  private ensureWebAudioContext(): AudioContext | null {
+    if (typeof window === 'undefined') return null;
+    const AudioCtxCtor = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtxCtor) return null;
+    if (!this.audioCtx || this.audioCtx.state === 'closed') {
+      try {
+        this.audioCtx = new AudioCtxCtor();
+      } catch {
+        return null;
+      }
+    }
+    if (this.audioCtx.state === 'suspended') {
+      void this.audioCtx.resume().catch(() => {});
+    }
+    return this.audioCtx;
+  }
+
+  private stopActiveClipNode(): void {
+    if (this.activeClipSource) {
+      try {
+        this.activeClipSource.onended = null;
+        this.activeClipSource.stop();
+        this.activeClipSource.disconnect();
+      } catch {
+        // ignore if already stopped
+      }
+      this.activeClipSource = null;
+    }
+    if (this.activeClipGain) {
+      try {
+        this.activeClipGain.disconnect();
+      } catch {
+        // ignore
+      }
+      this.activeClipGain = null;
+    }
+  }
+
   public ensureTimingsLoaded(): Promise<void> {
     if (this.timingsCache) return Promise.resolve();
     if (this.timingsLoadingPromise) return this.timingsLoadingPromise;
     if (typeof fetch !== 'function') return Promise.resolve();
 
-    this.timingsLoadingPromise = fetch('/audio/timings.json?v=4', { cache: 'no-cache' })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data: unknown) => {
-        if (
-          data &&
-          typeof data === 'object' &&
-          (data as TimingsV4Payload).version === 4 &&
-          (data as TimingsV4Payload).stories &&
-          (data as TimingsV4Payload).listen
-        ) {
-          this.timingsCache = data as TimingsV4Payload;
+    const loadUrl = async (url: string): Promise<TimingsV4Payload | null> => {
+      const res = await fetch(url, { cache: 'no-cache' });
+      if (!res.ok) return null;
+      const data: unknown = await res.json();
+      if (
+        data &&
+        typeof data === 'object' &&
+        (data as TimingsV4Payload).version === 4 &&
+        (data as TimingsV4Payload).stories &&
+        (data as TimingsV4Payload).listen
+      ) {
+        return data as TimingsV4Payload;
+      }
+      return null;
+    };
+
+    this.timingsLoadingPromise = loadUrl('/audio/timings.json?v=4')
+      .then((payload) => payload || loadUrl('/audio/timings.json'))
+      .then((payload) => {
+        if (payload) {
+          this.timingsCache = payload;
         }
       })
       .catch(() => {
@@ -152,10 +225,10 @@ class ReadSeedAudioPlayer {
       const prev = low > 0 ? timings[low - 1] : null;
       const next = high < timings.length - 1 ? timings[high + 1] : null;
       const startMs = prev
-        ? Math.max(0, first.offsetMs - 24, prev.endMs + 2)
-        : Math.max(0, first.offsetMs - 24);
+        ? Math.max(0, first.offsetMs - 20, Math.min(first.offsetMs, prev.endMs))
+        : Math.max(0, first.offsetMs - 20);
       const endMs = next
-        ? Math.min(last.endMs + 55, Math.max(last.endMs + 10, next.offsetMs - 4))
+        ? Math.min(last.endMs + 55, Math.max(last.endMs + 12, next.offsetMs - 4))
         : last.endMs + 95;
       return {
         audioUrl: ctx.audioUrl,
@@ -221,6 +294,8 @@ class ReadSeedAudioPlayer {
       fn(false);
     }
 
+    this.stopActiveClipNode();
+
     if (this.sharedAudio) {
       this.detachAudioListeners(this.sharedAudio);
       try {
@@ -234,6 +309,14 @@ class ReadSeedAudioPlayer {
     if (this.currentAudioUrl) {
       URL.revokeObjectURL(this.currentAudioUrl);
       this.currentAudioUrl = null;
+    }
+
+    if (typeof window !== 'undefined' && window.ReadSeedNativeTts) {
+      try {
+        window.ReadSeedNativeTts.stop();
+      } catch {
+        // ignore
+      }
     }
 
     if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
@@ -873,6 +956,184 @@ class ReadSeedAudioPlayer {
   }
 
   /**
+   * Sample-accurate smooth playback of a multi-word slice from the original bundled neural MP3
+   * using Web Audio API (with soft fade-in/fade-out envelope and LRU buffer cache).
+   * Works 100% offline on Android tablets and preserves the exact same lifelike narrator voice.
+   */
+  private async playAudioClip(
+    bounds: { audioUrl: string; startMs: number; endMs: number },
+    rate: number,
+    token: number
+  ): Promise<{ ok: boolean; errorName?: string }> {
+    const clampedRate = Math.max(0.65, Math.min(1.25, rate));
+    const ctx = this.ensureWebAudioContext();
+
+    if (ctx && typeof fetch === 'function') {
+      try {
+        if (ctx.state === 'suspended') {
+          await Promise.race([
+            ctx.resume().catch(() => {}),
+            new Promise<void>((r) => window.setTimeout(r, 400)),
+          ]);
+        }
+        if (token !== this.playToken) return { ok: false };
+
+        let buffer = this.clipBufferCache.get(bounds.audioUrl);
+        if (!buffer) {
+          const res = await fetch(bounds.audioUrl);
+          if (token !== this.playToken) return { ok: false };
+          if (!res.ok) return { ok: false, errorName: `HTTP_${res.status}` };
+          const arrBuf = await res.arrayBuffer();
+          if (token !== this.playToken) return { ok: false };
+          buffer = await ctx.decodeAudioData(arrBuf.slice(0));
+          if (token !== this.playToken) return { ok: false };
+
+          if (this.clipBufferCache.size >= 24) {
+            const oldestKey = this.clipBufferCache.keys().next().value;
+            if (oldestKey) this.clipBufferCache.delete(oldestKey);
+          }
+          this.clipBufferCache.set(bounds.audioUrl, buffer);
+        }
+
+        const startSec = Math.max(0, Math.min(bounds.startMs / 1000, Math.max(0, buffer.duration - 0.06)));
+        const endSec = Math.max(startSec + 0.08, Math.min(bounds.endMs / 1000, buffer.duration));
+        const sliceDur = Math.max(0.08, endSec - startSec);
+        const wallDur = sliceDur / clampedRate;
+
+        return await new Promise<{ ok: boolean; errorName?: string }>((resolve) => {
+          if (token !== this.playToken) {
+            resolve({ ok: false });
+            return;
+          }
+
+          this.stopActiveClipNode();
+          const source = ctx.createBufferSource();
+          const gain = ctx.createGain();
+          source.buffer = buffer;
+          source.playbackRate.value = clampedRate;
+          source.connect(gain);
+          gain.connect(ctx.destination);
+
+          const now = ctx.currentTime;
+          const fadeIn = Math.min(0.012, wallDur * 0.15);
+          const fadeOut = Math.min(0.026, wallDur * 0.22);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(1.0, now + fadeIn);
+          gain.gain.setValueAtTime(1.0, now + Math.max(fadeIn, wallDur - fadeOut));
+          gain.gain.linearRampToValueAtTime(0.0001, now + wallDur);
+
+          this.activeClipSource = source;
+          this.activeClipGain = gain;
+
+          let settled = false;
+          const finish = (completed: boolean) => {
+            if (settled) return;
+            settled = true;
+            if (this.activeCleanup === finish) {
+              this.activeCleanup = null;
+            }
+            if (this.activeClipSource === source) {
+              this.stopActiveClipNode();
+            }
+            resolve({ ok: completed && token === this.playToken });
+          };
+
+          this.activeCleanup = finish;
+          source.onended = () => finish(true);
+          source.start(now, startSec, sliceDur);
+        });
+      } catch (err) {
+        console.warn('[ReadSeedAudio] WebAudio clip decode/play failed, falling back:', err);
+      }
+    }
+
+    // Fallback: HTMLAudioElement timed clip playback if Web Audio API is unavailable
+    if (token !== this.playToken) return { ok: false };
+    return new Promise((resolve) => {
+      const audio = this.ensureAudioElement();
+      this.detachAudioListeners(audio);
+
+      const startSec = Math.max(0, bounds.startMs / 1000);
+      const endSec = Math.max(startSec + 0.08, bounds.endMs / 1000);
+      let settled = false;
+
+      const finish = (completed: boolean, errorName?: string) => {
+        if (settled) return;
+        settled = true;
+        if (this.activeCleanup === finish) {
+          this.activeCleanup = null;
+        }
+        this.cancelRaf();
+        this.detachAudioListeners(audio);
+        try {
+          audio.pause();
+          audio.volume = 1;
+        } catch {
+          // ignore
+        }
+        resolve({ ok: completed && token === this.playToken, errorName });
+      };
+
+      this.activeCleanup = finish;
+
+      const watchEnd = () => {
+        if (settled || token !== this.playToken) return;
+        if (audio.currentTime >= endSec) {
+          finish(true);
+          return;
+        }
+        this.rafId = window.requestAnimationFrame(watchEnd);
+      };
+
+      const startAtBounds = () => {
+        if (settled || token !== this.playToken) return;
+        audio.playbackRate = clampedRate;
+        try {
+          audio.currentTime = Math.min(startSec, Math.max(0, (audio.duration || endSec) - 0.05));
+        } catch {
+          // ignore
+        }
+        const p = audio.play();
+        if (p && typeof p.catch === 'function') {
+          p.catch((err: unknown) => {
+            finish(false, err instanceof Error ? err.name : 'PlayError');
+          });
+        }
+      };
+
+      audio.onloadedmetadata = startAtBounds;
+      audio.onplay = () => {
+        audio.playbackRate = clampedRate;
+        this.cancelRaf();
+        this.rafId = window.requestAnimationFrame(watchEnd);
+      };
+      audio.onended = () => finish(true);
+      audio.onerror = () => finish(false, 'ClipMediaError');
+
+      audio.muted = false;
+      audio.volume = 1;
+      audio.src = bounds.audioUrl;
+      audio.load();
+    });
+  }
+
+  /**
+   * Native Android TextToSpeech bridge (registered on window.ReadSeedNativeTts by MainActivity.java)
+   * so arbitrary multi-word phrases without sourceClip still read smoothly as one utterance on Android tablets.
+   */
+  private speakViaNativeAndroidTts(text: string, opts: PlaybackOptions): boolean {
+    if (typeof window === 'undefined' || !window.ReadSeedNativeTts) return false;
+    try {
+      if (!window.ReadSeedNativeTts.isAvailable()) return false;
+      const langTag = opts.voicePack === 'maisie' ? 'en-GB' : 'en-US';
+      const rate = Math.max(0.65, Math.min(1.25, opts.rate));
+      return Boolean(window.ReadSeedNativeTts.speak(text, langTag, rate));
+    } catch {
+      return false;
+    }
+  }
+
+  /**
    * Freshly synthesize any arbitrary selected multi-word phrase via the local /api/tts neural endpoint
    * (cached in memory as a blob URL so replaying "再读一遍" is instantaneous).
    * Returns { ok: false } cleanly in pure-offline / static APK environments without spamming errors.
@@ -883,7 +1144,7 @@ class ReadSeedAudioPlayer {
     rate: number,
     token: number
   ): Promise<{ ok: boolean; errorName?: string }> {
-    if (this.liveTtsAvailable === false || typeof fetch !== 'function') {
+    if (this.isNativeApp() || this.liveTtsAvailable === false || typeof fetch !== 'function') {
       return { ok: false, errorName: 'LiveTtsUnavailable' };
     }
 
@@ -940,7 +1201,7 @@ class ReadSeedAudioPlayer {
     opts: PlaybackOptions,
     matchedPhraseKey?: string,
     wordFallbacks?: Array<{ raw: string; lemma?: string }>,
-    _sourceClip?: PhraseClipContext
+    sourceClip?: PhraseClipContext
   ): void {
     const cleanSpeechText = phrase.replace(/\.\.\./g, ' ').replace(/\s+/g, ' ').trim();
     const tokens = cleanSpeechText.replace(/’/g, "'").match(/[A-Za-z]+(?:['-][A-Za-z]+)*/g) || [];
@@ -953,6 +1214,10 @@ class ReadSeedAudioPlayer {
     }
 
     this.stop();
+    // Unlock Web Audio synchronously inside the user pointer/click gesture so Android WebView plays immediately
+    if (sourceClip) {
+      this.ensureWebAudioContext();
+    }
     const token = this.playToken;
     const rate = Math.max(0.8, Math.min(1.1, opts.rate));
 
@@ -979,13 +1244,28 @@ class ReadSeedAudioPlayer {
         if (res.ok || token !== this.playToken) return;
       }
 
-      // 2. Fresh whole-phrase neural TTS synthesis for ANY arbitrary multi-word selection (never sliced from sentence!)
+      // 2. Fresh whole-phrase neural TTS synthesis via dev/server /api/tts (skipped in static Android APK)
       if (token === this.playToken) {
         const liveRes = await this.playFreshLivePhraseTts(cleanSpeechText, opts, rate, token);
         if (liveRes.ok || token !== this.playToken) return;
       }
 
-      // 3. Fresh whole-phrase browser/system SpeechSynthesis (one smooth continuous utterance)
+      // 3. Sample-accurate Web Audio smooth clip from the bundled neural sentence MP3 (100% offline on Android tablet,
+      //    preserves the exact same lifelike narrator voice and connected natural speech — never word-by-word!)
+      if (sourceClip && token === this.playToken) {
+        await this.ensureTimingsLoaded();
+        if (token !== this.playToken) return;
+        const bounds = this.resolveClipBounds(sourceClip);
+        if (bounds) {
+          const clipRes = await this.playAudioClip(bounds, rate, token);
+          if (clipRes.ok || token !== this.playToken) return;
+        }
+      }
+
+      // 4. Native Android TextToSpeech bridge or browser SpeechSynthesis (one smooth continuous utterance)
+      if (token === this.playToken && this.speakViaNativeAndroidTts(cleanSpeechText, opts)) {
+        return;
+      }
       if (token === this.playToken && this.getEnglishVoices().length > 0) {
         const ttsOk = await this.speakViaTtsWithProgress(
           cleanSpeechText,
@@ -995,7 +1275,7 @@ class ReadSeedAudioPlayer {
         if (ttsOk || token !== this.playToken) return;
       }
 
-      // 4. Lemmatized curated phrase standalone MP3 (offline fallback when device has no system TTS)
+      // 5. Lemmatized curated phrase standalone MP3 (offline fallback when no clip & no system TTS)
       if (lemmaPhraseSlug && lemmaPhraseSlug !== exactPhraseSlug && token === this.playToken) {
         const res = await this.playUrlWithProgress(
           `/audio/phrases/${lemmaPhraseSlug}.mp3`,
@@ -1011,7 +1291,7 @@ class ReadSeedAudioPlayer {
         if (res.ok || token !== this.playToken) return;
       }
 
-      // 5. Absolute last-resort offline fallback (only when completely offline + no phrase MP3 + no system TTS)
+      // 6. Absolute last-resort offline fallback (only if all 5 whole-phrase tiers above fail)
       const effectiveTokens = isHyphenCompoundWithPhrase ? tokens[0].split('-').filter(Boolean) : tokens;
       const items: Array<{ raw: string; lemma?: string }> =
         wordFallbacks && wordFallbacks.length === effectiveTokens.length

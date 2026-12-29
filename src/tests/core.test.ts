@@ -386,4 +386,32 @@ describe('Slide-to-Select Phrase & Conjunction Translation', () => {
     });
     expect(audioPlayer.resolveClipBounds({ audioUrl: '/audio/jenny/story_001/s1.mp3', startMs: 500, endMs: 510 })).toBeNull();
   });
+
+  it('bundles complete timings.json for all stories (4 voices) and listening episodes (US/GB) for offline smooth phrase clips', () => {
+    const timingsPath = path.resolve('public', 'audio', 'timings.json');
+    expect(fs.existsSync(timingsPath)).toBe(true);
+    const timings = JSON.parse(fs.readFileSync(timingsPath, 'utf-8'));
+    expect(timings.version).toBe(4);
+
+    const allManifests = [...BUILTIN_BOOK_MANIFESTS, SAMPLE_ZIP_BOOK_MANIFEST];
+    for (const vp of VOICE_PACKS) {
+      for (const book of allManifests) {
+        for (const page of book.pages) {
+          for (const s of page.sentences) {
+            const arr = timings.stories?.[vp.id]?.[book.id]?.[s.id];
+            expect(Array.isArray(arr) && arr.length > 0).toBe(true);
+          }
+        }
+      }
+    }
+
+    for (const accent of ['us', 'gb'] as const) {
+      for (const ep of LISTENING_EPISODES) {
+        for (const line of ep.lines) {
+          const arr = timings.listen?.[accent]?.[ep.id]?.[line.id];
+          expect(Array.isArray(arr) && arr.length > 0).toBe(true);
+        }
+      }
+    }
+  });
 });
