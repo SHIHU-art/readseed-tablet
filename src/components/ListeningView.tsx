@@ -18,18 +18,17 @@ import {
   Timer,
   Volume2,
 } from 'lucide-react';
-import { InteractiveSentence, type SelectedWordRange } from './InteractiveSentence';
+import { InteractiveSentence } from './InteractiveSentence';
 import { WordLookupCard } from './WordLookupCard';
 import {
   LISTENING_EPISODES,
   LISTENING_UNITS,
   getListeningEpisode,
-  listeningAudioUrl,
   type ListeningAccent,
   type ListeningEpisode,
 } from '../data/listeningEpisodes';
 import { lookupPhrase } from '../data/phraseDictionary';
-import { audioPlayer, type PhraseClipContext } from '../services/audioPlayer';
+import { audioPlayer } from '../services/audioPlayer';
 import {
   addListeningSeconds,
   buildDailyListeningPlan,
@@ -93,7 +92,6 @@ export function ListeningView({
   const [lookupState, setLookupState] = useState<{
     result: LookupResult;
     sentenceEn: string;
-    sourceClip?: PhraseClipContext;
   } | null>(null);
   const [audioNotice, setAudioNotice] = useState<string | null>(null);
   const [showGoalModal, setShowGoalModal] = useState(false);
@@ -470,8 +468,13 @@ export function ListeningView({
     }
   };
 
+  const resolveListeningVoicePack = useCallback(() => {
+    if (stateRef.current.accent === 'gb') return 'maisie' as const;
+    return preferences.voicePack === 'maisie' ? 'jenny' : preferences.voicePack;
+  }, [preferences.voicePack]);
+
   const handleTextSelectionLookup = useCallback(
-    (selectedText: string, sentenceEn: string, range?: SelectedWordRange, lineId?: string) => {
+    (selectedText: string, sentenceEn: string) => {
       if (isPlaying) {
         audioPlayer.stop();
         setIsPlaying(false);
@@ -484,38 +487,23 @@ export function ListeningView({
         raw: item.raw,
         lemma: item.matchedLemma || item.entry?.word,
       }));
-      const accent = stateRef.current.accent;
-      const sourceClip: PhraseClipContext | undefined =
-        lineId && range && range.endOrder > range.startOrder
-          ? {
-              audioUrl: listeningAudioUrl(accent, currentEpisode.id, lineId),
-              category: 'listen',
-              voiceOrAccent: accent,
-              itemId: currentEpisode.id,
-              lineId,
-              startWordOrder: range.startOrder,
-              endWordOrder: range.endOrder,
-            }
-          : undefined;
       audioPlayer.speakPhrase(
         result.query,
         {
           rate: preferences.speechRate,
-          voicePack: preferences.voicePack,
+          voicePack: resolveListeningVoicePack(),
           voiceUri: preferences.preferredVoiceUri,
         },
         result.matchedPhraseKey || result.matchedLemma || result.entry?.word,
-        wordFallbacks,
-        sourceClip
+        wordFallbacks
       );
-      setLookupState({ result, sentenceEn, sourceClip });
+      setLookupState({ result, sentenceEn });
     },
     [
-      currentEpisode.id,
       isPlaying,
       preferences.preferredVoiceUri,
       preferences.speechRate,
-      preferences.voicePack,
+      resolveListeningVoicePack,
     ]
   );
 
@@ -821,8 +809,8 @@ export function ListeningView({
                         isActive={isActive}
                         isPlaying={isPlaying}
                         activeWordIndex={activeWordIndex}
-                        onSelectText={(sel, en, range) =>
-                          handleTextSelectionLookup(sel, en, range, line.id)
+                        onSelectText={(sel, en) =>
+                          handleTextSelectionLookup(sel, en)
                         }
                       />
 
@@ -991,7 +979,6 @@ export function ListeningView({
           sourceBookId={currentEpisode.id}
           sourceBookTitle={`磨耳朵 Day ${currentEpisode.day} · ${currentEpisode.titleZh}`}
           sourceSentence={lookupState.sentenceEn}
-          sourceClipBounds={audioPlayer.resolveClipBounds(lookupState.sourceClip)}
           isSaved={savedWordsSet.has(
             (lookupState.result.entry?.word || lookupState.result.normalized).toLowerCase()
           )}
@@ -1001,12 +988,11 @@ export function ListeningView({
               w,
               {
                 rate: preferences.speechRate,
-                voicePack: preferences.voicePack,
+                voicePack: resolveListeningVoicePack(),
                 voiceUri: preferences.preferredVoiceUri,
               },
               lemma,
-              wordFallbacks,
-              lookupState.sourceClip
+              wordFallbacks
             )
           }
           onInspectSubQuery={(subText) =>

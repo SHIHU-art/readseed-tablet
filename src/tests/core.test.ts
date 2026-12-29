@@ -368,26 +368,29 @@ describe('Slide-to-Select Phrase & Conjunction Translation', () => {
     expect(extractSelectedRange(tokens, 99, 100).text).toBe('');
   });
 
-  it('defaults to native 1.0x lifelike narrator and resolves direct clip bounds for smooth multi-word replay', () => {
+  it('defaults to native 1.0x lifelike narrator and enforces standalone whole-phrase synthesis (never slicing or word-by-word)', async () => {
     expect(DEFAULT_PREFERENCES.speechRate).toBe(1.0);
     expect(DEFAULT_PREFERENCES.voicePack).toBe('jenny');
     expect(hasExactCuratedPhrase('good morning')).toBe(true);
     expect(hasExactCuratedPhrase('a little panda')).toBe(false);
 
-    const direct = audioPlayer.resolveClipBounds({
-      audioUrl: '/audio/jenny/story_001/s1.mp3',
-      startMs: 120,
-      endMs: 950,
-    });
-    expect(direct).toEqual({
-      audioUrl: '/audio/jenny/story_001/s1.mp3',
-      startMs: 120,
-      endMs: 950,
-    });
-    expect(audioPlayer.resolveClipBounds({ audioUrl: '/audio/jenny/story_001/s1.mp3', startMs: 500, endMs: 510 })).toBeNull();
+    // Hard guardrail: audioPlayer must never contain sentence-clip slicing or word-by-word fallback in speakPhrase
+    const playerSrc = fs.readFileSync(path.resolve('src', 'services', 'audioPlayer.ts'), 'utf-8');
+    expect(playerSrc).not.toContain('playAudioClip');
+    expect(playerSrc).not.toContain('resolveClipBounds');
+    expect(playerSrc).not.toContain('phrase_w_');
+
+    // When completely offline with no TTS engine, multi-word uncurated phrase must report explicit 'unavailable' status
+    const statuses: string[] = [];
+    const unsub = audioPlayer.subscribePhraseStatus((s) => statuses.push(s.state));
+    audioPlayer.speakPhrase('a little brown panda', { rate: 1.0, voicePack: 'jenny' });
+    await new Promise((r) => setTimeout(r, 80));
+    unsub();
+    expect(statuses).toContain('unavailable');
+    audioPlayer.clearPhraseStatus();
   });
 
-  it('bundles complete timings.json for all stories (4 voices) and listening episodes (US/GB) for offline smooth phrase clips', () => {
+  it('bundles complete timings.json for all stories (4 voices) and listening episodes (US/GB) for karaoke highlighting', () => {
     const timingsPath = path.resolve('public', 'audio', 'timings.json');
     expect(fs.existsSync(timingsPath)).toBe(true);
     const timings = JSON.parse(fs.readFileSync(timingsPath, 'utf-8'));

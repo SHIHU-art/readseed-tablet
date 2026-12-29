@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Bookmark, BookmarkCheck, Sparkles, Volume2, X } from 'lucide-react';
+import { audioPlayer, type PhraseSpeechStatus } from '../services/audioPlayer';
 import type { LookupResult, VocabEntry } from '../types/models';
 
 interface WordLookupCardProps {
@@ -7,7 +8,6 @@ interface WordLookupCardProps {
   sourceBookId: string;
   sourceBookTitle: string;
   sourceSentence: string;
-  sourceClipBounds?: { audioUrl: string; startMs: number; endMs: number } | null;
   isSaved: boolean;
   autoSpeakOnMount?: boolean;
   onSpeak: (
@@ -25,7 +25,6 @@ export function WordLookupCard({
   sourceBookId,
   sourceBookTitle,
   sourceSentence,
-  sourceClipBounds,
   isSaved,
   autoSpeakOnMount = true,
   onSpeak,
@@ -34,8 +33,17 @@ export function WordLookupCard({
   onClose,
 }: WordLookupCardProps) {
   const [customMeaning, setCustomMeaning] = useState('');
+  const [speechStatus, setSpeechStatus] = useState<PhraseSpeechStatus>({ state: 'idle' });
   const mountedAtRef = useRef(Date.now());
   const backdropPointerDownRef = useRef(false);
+
+  useEffect(() => {
+    const unsub = audioPlayer.subscribePhraseStatus(setSpeechStatus);
+    return () => {
+      unsub();
+      audioPlayer.clearPhraseStatus();
+    };
+  }, []);
 
   const isPhrase = Boolean(result.isPhrase);
   const canonicalWord = (result.entry?.word || result.normalized).toLowerCase();
@@ -67,9 +75,6 @@ export function WordLookupCard({
       sourceBookId,
       sourceBookTitle,
       sourceSentence,
-      sourceAudioUrl: isPhrase ? sourceClipBounds?.audioUrl : undefined,
-      sourceClipStartMs: isPhrase ? sourceClipBounds?.startMs : undefined,
-      sourceClipEndMs: isPhrase ? sourceClipBounds?.endMs : undefined,
       mastered: false,
       reviewCount: 0,
       createdAt: Date.now(),
@@ -130,6 +135,27 @@ export function WordLookupCard({
             <X size={18} />
           </button>
         </div>
+
+        {isPhrase && speechStatus.message && (speechStatus.state === 'synthesizing' || speechStatus.state === 'unavailable') && (
+          <div
+            role="status"
+            style={{
+              margin: '6px 0 10px',
+              padding: '8px 12px',
+              borderRadius: 10,
+              fontSize: 13,
+              lineHeight: 1.45,
+              background:
+                speechStatus.state === 'unavailable'
+                  ? 'rgba(217, 138, 18, 0.12)'
+                  : 'rgba(47, 111, 78, 0.09)',
+              color: speechStatus.state === 'unavailable' ? '#9a5b00' : 'var(--brand)',
+              fontWeight: 600,
+            }}
+          >
+            {speechStatus.message}
+          </div>
+        )}
 
         {result.entry ? (
           <>

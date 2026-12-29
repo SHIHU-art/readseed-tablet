@@ -17,10 +17,10 @@ import {
   Volume2,
 } from 'lucide-react';
 import { AssetImage } from './AssetImage';
-import { InteractiveSentence, type SelectedWordRange } from './InteractiveSentence';
+import { InteractiveSentence } from './InteractiveSentence';
 import { WordLookupCard } from './WordLookupCard';
 import { lookupPhrase } from '../data/phraseDictionary';
-import { audioPlayer, type PhraseClipContext } from '../services/audioPlayer';
+import { audioPlayer } from '../services/audioPlayer';
 import { bgmPlayer, type BgmTrackInfo } from '../services/bgmPlayer';
 import {
   LEVEL_META,
@@ -106,7 +106,6 @@ export function ReaderView({
   const [lookupState, setLookupState] = useState<{
     result: LookupResult;
     sentenceEn: string;
-    sourceClip?: PhraseClipContext;
   } | null>(null);
   const [showCompleteModal, setShowCompleteModal] = useState(false);
   const [wordsAddedInSession, setWordsAddedInSession] = useState(0);
@@ -379,7 +378,7 @@ export function ReaderView({
   };
 
   const handleTextSelectionLookup = useCallback(
-    (selectedText: string, sentenceEn: string, range?: SelectedWordRange, sentenceId?: string) => {
+    (selectedText: string, sentenceEn: string) => {
       if (isPlaying) {
         audioPlayer.stop();
         setIsPlaying(false);
@@ -392,19 +391,7 @@ export function ReaderView({
         raw: item.raw,
         lemma: item.matchedLemma || item.entry?.word,
       }));
-      const sourceClip: PhraseClipContext | undefined =
-        sentenceId && range && range.endOrder > range.startOrder
-          ? {
-              audioUrl: `/audio/${preferences.voicePack}/${book.id}/${sentenceId}.mp3`,
-              category: 'stories',
-              voiceOrAccent: preferences.voicePack,
-              itemId: book.id,
-              lineId: sentenceId,
-              startWordOrder: range.startOrder,
-              endWordOrder: range.endOrder,
-            }
-          : undefined;
-      // Speak immediately inside the pointer gesture so Android WebView always plays audio
+      // Speak immediately inside the pointer gesture with standalone whole-phrase synthesis
       audioPlayer.speakPhrase(
         result.query,
         {
@@ -413,13 +400,11 @@ export function ReaderView({
           voiceUri: preferences.preferredVoiceUri,
         },
         result.matchedPhraseKey || result.matchedLemma || result.entry?.word,
-        wordFallbacks,
-        sourceClip
+        wordFallbacks
       );
-      setLookupState({ result, sentenceEn, sourceClip });
+      setLookupState({ result, sentenceEn });
     },
     [
-      book.id,
       isPlaying,
       preferences.preferredVoiceUri,
       preferences.speechRate,
@@ -705,8 +690,8 @@ export function ReaderView({
                           isActive={isActive}
                           isPlaying={isPlaying}
                           activeWordIndex={activeWordIndex}
-                          onSelectText={(sel, en, range) =>
-                            handleTextSelectionLookup(sel, en, range, item.sentence.id)
+                          onSelectText={(sel, en) =>
+                            handleTextSelectionLookup(sel, en)
                           }
                         />
 
@@ -843,7 +828,6 @@ export function ReaderView({
           sourceBookId={book.id}
           sourceBookTitle={book.title}
           sourceSentence={lookupState.sentenceEn}
-          sourceClipBounds={audioPlayer.resolveClipBounds(lookupState.sourceClip)}
           isSaved={savedWordsSet.has(
             (lookupState.result.entry?.word || lookupState.result.normalized).toLowerCase()
           )}
@@ -857,8 +841,7 @@ export function ReaderView({
                 voiceUri: preferences.preferredVoiceUri,
               },
               lemma,
-              wordFallbacks,
-              lookupState.sourceClip
+              wordFallbacks
             )
           }
           onInspectSubQuery={(subText) =>

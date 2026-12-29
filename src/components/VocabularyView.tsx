@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   CheckCircle2,
   Circle,
@@ -9,7 +9,7 @@ import {
   Trash2,
   Volume2,
 } from 'lucide-react';
-import { audioPlayer } from '../services/audioPlayer';
+import { audioPlayer, type PhraseSpeechStatus } from '../services/audioPlayer';
 import type { UserPreferences, VocabEntry } from '../types/models';
 
 interface VocabularyViewProps {
@@ -34,6 +34,15 @@ export function VocabularyView({
   const [viewMode, setViewMode] = useState<'list' | 'flashcard'>('list');
   const [cardIndex, setCardIndex] = useState(0);
   const [flipped, setFlipped] = useState(false);
+  const [speechStatus, setSpeechStatus] = useState<PhraseSpeechStatus>({ state: 'idle' });
+
+  useEffect(() => {
+    const unsub = audioPlayer.subscribePhraseStatus(setSpeechStatus);
+    return () => {
+      unsub();
+      audioPlayer.clearPhraseStatus();
+    };
+  }, []);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -50,16 +59,6 @@ export function VocabularyView({
   }, [entries, filter, query]);
 
   const speak = (item: VocabEntry) => {
-    const directClip =
-      item.sourceAudioUrl &&
-      typeof item.sourceClipStartMs === 'number' &&
-      typeof item.sourceClipEndMs === 'number'
-        ? {
-            audioUrl: item.sourceAudioUrl,
-            startMs: item.sourceClipStartMs,
-            endMs: item.sourceClipEndMs,
-          }
-        : undefined;
     audioPlayer.speakPhrase(
       item.displayWord,
       {
@@ -67,9 +66,7 @@ export function VocabularyView({
         voicePack: preferences.voicePack,
         voiceUri: preferences.preferredVoiceUri,
       },
-      item.word,
-      undefined,
-      directClip
+      item.word
     );
   };
 
@@ -311,6 +308,18 @@ export function VocabularyView({
             </div>
           </div>
         )
+      )}
+
+      {speechStatus.message && (speechStatus.state === 'synthesizing' || speechStatus.state === 'unavailable') && (
+        <div
+          className="toast"
+          role="status"
+          style={{ bottom: 28, cursor: 'pointer' }}
+          onClick={() => audioPlayer.clearPhraseStatus()}
+        >
+          <Volume2 size={16} />
+          <span>{speechStatus.message}</span>
+        </div>
       )}
     </div>
   );

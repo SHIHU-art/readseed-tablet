@@ -68,6 +68,8 @@ public class MainActivity extends BridgeActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        // Must register custom Capacitor plugins BEFORE super.onCreate() loads the bridge
+        registerPlugin(ReadSeedEdgeTtsPlugin.class);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
 
