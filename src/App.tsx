@@ -3,14 +3,18 @@ import {
   BookOpen,
   Bookmark,
   FolderUp,
+  Headphones,
   RotateCw,
   Settings,
 } from 'lucide-react';
 import { BookshelfView } from './components/BookshelfView';
+import { ListeningView } from './components/ListeningView';
 import { ReaderView } from './components/ReaderView';
 import { SettingsView } from './components/SettingsView';
 import { VocabularyView } from './components/VocabularyView';
 import { createSampleImportZipBlob, seedBuiltinBooksIfNeeded } from './data/builtinBooks';
+import { LISTENING_EPISODES } from './data/listeningEpisodes';
+import { audioPlayer } from './services/audioPlayer';
 import {
   clearAllProgress,
   clearAllVocabulary,
@@ -22,11 +26,16 @@ import {
   saveProgress,
   saveVocabEntry,
 } from './services/db';
+import {
+  loadListeningState,
+  resetListeningState,
+  type ListeningProgressState,
+} from './services/listeningStorage';
 import { loadPreferences, savePreferences } from './services/preferences';
 import { exportBookAsZip, importBookZip, triggerBlobDownload } from './services/zipPackage';
 import type { BookRecord, ReadingProgress, UserPreferences, VocabEntry } from './types/models';
 
-type ActiveTab = 'shelf' | 'vocab' | 'settings';
+type ActiveTab = 'shelf' | 'listen' | 'vocab' | 'settings';
 
 export function App() {
   const [loading, setLoading] = useState(true);
@@ -35,6 +44,9 @@ export function App() {
   const [progressMap, setProgressMap] = useState<Record<string, ReadingProgress>>({});
   const [vocabulary, setVocabulary] = useState<VocabEntry[]>([]);
   const [preferences, setPreferences] = useState<UserPreferences>(() => loadPreferences());
+  const [listeningState, setListeningState] = useState<ListeningProgressState>(() =>
+    loadListeningState()
+  );
   const [readingBook, setReadingBook] = useState<BookRecord | null>(null);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
 
@@ -183,6 +195,20 @@ export function App() {
     showToast('生词本已清空');
   };
 
+  const handleResetListening = () => {
+    if (!window.confirm('确定要重置磨耳朵的收听进度和每日时长记录吗？')) return;
+    const fresh = resetListeningState();
+    setListeningState(fresh);
+    showToast('磨耳朵进度已重置');
+  };
+
+  const handleSwitchTab = (tab: ActiveTab) => {
+    if (tab !== activeTab) {
+      audioPlayer.stop();
+      setActiveTab(tab);
+    }
+  };
+
   if (readingBook) {
     return (
       <>
@@ -240,15 +266,28 @@ export function App() {
           <button
             type="button"
             className={`nav-tab ${activeTab === 'shelf' ? 'active' : ''}`}
-            onClick={() => setActiveTab('shelf')}
+            onClick={() => handleSwitchTab('shelf')}
           >
             <BookOpen size={17} />
             绘本书架
           </button>
           <button
             type="button"
+            className={`nav-tab ${activeTab === 'listen' ? 'active' : ''}`}
+            onClick={() => handleSwitchTab('listen')}
+          >
+            <Headphones size={17} />
+            磨耳朵
+            <span className="nav-badge">
+              {listeningState.completedEpisodeIds.length > 0
+                ? `${listeningState.completedEpisodeIds.length}/${LISTENING_EPISODES.length}`
+                : `${LISTENING_EPISODES.length}集`}
+            </span>
+          </button>
+          <button
+            type="button"
             className={`nav-tab ${activeTab === 'vocab' ? 'active' : ''}`}
-            onClick={() => setActiveTab('vocab')}
+            onClick={() => handleSwitchTab('vocab')}
           >
             <Bookmark size={17} />
             生词本
@@ -257,7 +296,7 @@ export function App() {
           <button
             type="button"
             className={`nav-tab ${activeTab === 'settings' ? 'active' : ''}`}
-            onClick={() => setActiveTab('settings')}
+            onClick={() => handleSwitchTab('settings')}
           >
             <Settings size={17} />
             设置
@@ -284,12 +323,24 @@ export function App() {
             books={books}
             progressMap={progressMap}
             vocabCount={vocabulary.length}
-            onOpenBook={(book) => setReadingBook(book)}
+            onOpenBook={(book) => {
+              audioPlayer.stop();
+              setReadingBook(book);
+            }}
             onDeleteBook={(book) => void handleDeleteBook(book)}
             onExportBook={(book) => void handleExportBook(book)}
             onTriggerImport={() => fileInputRef.current?.click()}
             onDownloadSampleZip={() => void handleDownloadSampleZip()}
             onQuickTestSampleImport={() => void handleQuickTestSampleImport()}
+          />
+        ) : activeTab === 'listen' ? (
+          <ListeningView
+            listeningState={listeningState}
+            onChangeListeningState={setListeningState}
+            preferences={preferences}
+            onUpdatePreferences={handleUpdatePreferences}
+            savedWordsSet={savedWordsSet}
+            onToggleVocab={handleToggleVocab}
           />
         ) : activeTab === 'vocab' ? (
           <VocabularyView
@@ -297,17 +348,19 @@ export function App() {
             preferences={preferences}
             onUpdateEntry={handleUpdateVocabEntry}
             onDeleteEntry={handleDeleteVocabEntry}
-            onGoToShelf={() => setActiveTab('shelf')}
+            onGoToShelf={() => handleSwitchTab('shelf')}
           />
         ) : (
           <SettingsView
             preferences={preferences}
             booksCount={books.length}
             vocabCount={vocabulary.length}
+            listeningDoneCount={listeningState.completedEpisodeIds.length}
             onUpdatePreferences={handleUpdatePreferences}
             onTriggerImport={() => fileInputRef.current?.click()}
             onDownloadSampleZip={() => void handleDownloadSampleZip()}
             onResetProgress={() => void handleResetProgress()}
+            onResetListening={handleResetListening}
             onClearVocabulary={() => void handleClearVocabulary()}
           />
         )}

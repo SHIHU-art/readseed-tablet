@@ -17,9 +17,10 @@ import {
   Volume2,
 } from 'lucide-react';
 import { AssetImage } from './AssetImage';
+import { InteractiveSentence, type SelectedWordRange } from './InteractiveSentence';
 import { WordLookupCard } from './WordLookupCard';
-import { cleanWordToken, lookupWord } from '../data/dictionary';
-import { audioPlayer } from '../services/audioPlayer';
+import { lookupPhrase } from '../data/phraseDictionary';
+import { audioPlayer, type PhraseClipContext } from '../services/audioPlayer';
 import { bgmPlayer, type BgmTrackInfo } from '../services/bgmPlayer';
 import {
   LEVEL_META,
@@ -56,19 +57,6 @@ interface ArticleSentenceItem {
 const FONT_CYCLE: FontSizeOption[] = ['sm', 'md', 'lg'];
 const FONT_LABELS: Record<FontSizeOption, string> = { sm: '小字', md: '中字', lg: '大字' };
 const SPEED_CYCLE = [0.75, 0.9, 1.0, 1.15];
-
-function tokenizeSentence(text: string): Array<{ raw: string; isWord: boolean; wordOrder: number }> {
-  const parts = text.split(/([A-Za-z]+(?:['’-][A-Za-z]+)*)/g);
-  let wordOrder = 0;
-  return parts
-    .filter((part) => part.length > 0)
-    .map((raw) => {
-      const isWord = /^[A-Za-z]/.test(raw);
-      const item = { raw, isWord, wordOrder: isWord ? wordOrder : -1 };
-      if (isWord) wordOrder += 1;
-      return item;
-    });
-}
 
 export function ReaderView({
   book,
@@ -118,6 +106,7 @@ export function ReaderView({
   const [lookupState, setLookupState] = useState<{
     result: LookupResult;
     sentenceEn: string;
+    sourceClip?: PhraseClipContext;
   } | null>(null);
   const [showCompleteModal, setShowCompleteModal] = useState(false);
   const [wordsAddedInSession, setWordsAddedInSession] = useState(0);
@@ -389,35 +378,63 @@ export function ReaderView({
     audioPlayer.setLiveRate(next);
   };
 
-  const handleWordClick = (rawWord: string, sentenceEn: string) => {
-    if (isPlaying && !isPaused) {
-      audioPlayer.stop();
-      setIsPlaying(false);
-      setIsPaused(false);
-      setActiveWordIndex(-1);
-    }
-    const result = lookupWord(rawWord);
-    if (!result.normalized) return;
-    // Speak immediately inside the click gesture so Android WebView / mobile browsers always play audio
-    audioPlayer.speakWord(
-      result.query,
-      {
-        rate: preferences.speechRate,
-        voicePack: preferences.voicePack,
-        voiceUri: preferences.preferredVoiceUri,
-      },
-      result.matchedLemma || result.entry?.word
-    );
-    setLookupState({ result, sentenceEn });
-  };
+  const handleTextSelectionLookup = useCallback(
+    (selectedText: string, sentenceEn: string, range?: SelectedWordRange, sentenceId?: string) => {
+      if (isPlaying) {
+        audioPlayer.stop();
+        setIsPlaying(false);
+        setIsPaused(false);
+        setActiveWordIndex(-1);
+      }
+      const result = lookupPhrase(selectedText);
+      if (!result.normalized) return;
+      const wordFallbacks = result.wordBreakdown?.map((item) => ({
+        raw: item.raw,
+        lemma: item.matchedLemma || item.entry?.word,
+      }));
+      const sourceClip: PhraseClipContext | undefined =
+        sentenceId && range && range.endOrder > range.startOrder
+          ? {
+              audioUrl: `/audio/${preferences.voicePack}/${book.id}/${sentenceId}.mp3`,
+              category: 'stories',
+              voiceOrAccent: preferences.voicePack,
+              itemId: book.id,
+              lineId: sentenceId,
+              startWordOrder: range.startOrder,
+              endWordOrder: range.endOrder,
+            }
+          : undefined;
+      // Speak immediately inside the pointer gesture so Android WebView always plays audio
+      audioPlayer.speakPhrase(
+        result.query,
+        {
+          rate: preferences.speechRate,
+          voicePack: preferences.voicePack,
+          voiceUri: preferences.preferredVoiceUri,
+        },
+        result.matchedPhraseKey || result.matchedLemma || result.entry?.word,
+        wordFallbacks,
+        sourceClip
+      );
+      setLookupState({ result, sentenceEn, sourceClip });
+    },
+    [
+      book.id,
+      isPlaying,
+      preferences.preferredVoiceUri,
+      preferences.speechRate,
+      preferences.voicePack,
+    ]
+  );
 
   const handleToggleBgm = () => {
     const next = !preferences.bgmEnabled;
     onUpdatePreferences({ bgmEnabled: next });
     if (next) {
-      bgmPlayer.startRandom();
+      setBgmTrack(bgmPlayer.startRandom());
     } else {
       bgmPlayer.stop();
+      setBgmTrack(null);
     }
   };
 
@@ -425,7 +442,7 @@ export function ReaderView({
     if (!preferences.bgmEnabled) {
       onUpdatePreferences({ bgmEnabled: true });
     }
-    bgmPlayer.nextRandomTrack();
+    setBgmTrack(bgmPlayer.nextRandomTrack());
   };
 
   const handleWordSaveToggle = (entry: VocabEntry) => {
@@ -617,7 +634,7 @@ export function ReaderView({
             <div>
               <h1 className="article-heading-en">{book.title}</h1>
               <div className="article-heading-zh">
-                {book.titleZh} · 点击句子左侧播放按钮即可从该句连读，点击任意英文词查义
+                {book.titleZh} · 点左侧按钮连读，点单个单词或左右滑动选择词组/连词翻译
               </div>
             </div>
           </div>
@@ -628,7 +645,6 @@ export function ReaderView({
               const isActivePlaying = isActive && isPlaying && !isPaused;
               const isPast = item.globalIndex < activeIndex;
               const isZhVisible = showAllZh || Boolean(revealedSentenceIds[item.sentence.id]);
-              const tokens = tokenizeSentence(item.sentence.en);
               const barWidth = isActive
                 ? Math.round(sentenceProgress * 100)
                 : isPast
@@ -677,50 +693,22 @@ export function ReaderView({
                         )}
                       </button>
 
-                      {/* Clickable English Sentence with Karaoke Word Sweep */}
+                      {/* Clickable & Slide-Selectable English Sentence with Karaoke Word Sweep */}
                       <div className="lyric-text-col">
                         {isSentenceSyncedCinema && (
                           <span className="cinema-scene-pill">第 {item.sceneIndex + 1} 幕</span>
                         )}
-                        <div className="sentence-en">
-                          {tokens.map((tok, i) => {
-                            if (!tok.isWord) {
-                              return <span key={`${item.sentence.id}_p_${i}`}>{tok.raw}</span>;
-                            }
-                            const cleaned = cleanWordToken(tok.raw).toLowerCase();
-                            const lookupHit = lookupWord(tok.raw);
-                            const canonical = (lookupHit.entry?.word || cleaned).toLowerCase();
-                            const isSaved =
-                              savedWordsSet.has(canonical) || savedWordsSet.has(cleaned);
-                            const isCurrentWord =
-                              isActive && isPlaying && tok.wordOrder === activeWordIndex;
-                            const isSpokenWord =
-                              isActive &&
-                              isPlaying &&
-                              activeWordIndex >= 0 &&
-                              tok.wordOrder < activeWordIndex;
-
-                            return (
-                              <span
-                                key={`${item.sentence.id}_w_${i}`}
-                                role="button"
-                                tabIndex={0}
-                                className={`word-token ${isSaved ? 'saved' : ''} ${
-                                  isCurrentWord ? 'karaoke-current' : ''
-                                } ${isSpokenWord ? 'karaoke-spoken' : ''}`}
-                                onClick={() => handleWordClick(tok.raw, item.sentence.en)}
-                                onKeyDown={(e) => {
-                                  if (e.key === 'Enter' || e.key === ' ') {
-                                    e.preventDefault();
-                                    handleWordClick(tok.raw, item.sentence.en);
-                                  }
-                                }}
-                              >
-                                {tok.raw}
-                              </span>
-                            );
-                          })}
-                        </div>
+                        <InteractiveSentence
+                          sentenceId={item.sentence.id}
+                          text={item.sentence.en}
+                          savedWordsSet={savedWordsSet}
+                          isActive={isActive}
+                          isPlaying={isPlaying}
+                          activeWordIndex={activeWordIndex}
+                          onSelectText={(sel, en, range) =>
+                            handleTextSelectionLookup(sel, en, range, item.sentence.id)
+                          }
+                        />
 
                         {isZhVisible && item.sentence.zh && (
                           <div className="lyric-zh">{item.sentence.zh}</div>
@@ -848,27 +836,33 @@ export function ReaderView({
         </div>
       </footer>
 
-      {/* Tap-to-Lookup Dictionary Popover */}
+      {/* Tap-or-Slide Dictionary Popover */}
       {lookupState && (
         <WordLookupCard
           result={lookupState.result}
           sourceBookId={book.id}
           sourceBookTitle={book.title}
           sourceSentence={lookupState.sentenceEn}
+          sourceClipBounds={audioPlayer.resolveClipBounds(lookupState.sourceClip)}
           isSaved={savedWordsSet.has(
             (lookupState.result.entry?.word || lookupState.result.normalized).toLowerCase()
           )}
           autoSpeakOnMount={false}
-          onSpeak={(w, lemma) =>
-            audioPlayer.speakWord(
+          onSpeak={(w, lemma, wordFallbacks) =>
+            audioPlayer.speakPhrase(
               w,
               {
                 rate: preferences.speechRate,
                 voicePack: preferences.voicePack,
                 voiceUri: preferences.preferredVoiceUri,
               },
-              lemma
+              lemma,
+              wordFallbacks,
+              lookupState.sourceClip
             )
+          }
+          onInspectSubQuery={(subText) =>
+            handleTextSelectionLookup(subText, lookupState.sentenceEn)
           }
           onToggleSave={handleWordSaveToggle}
           onClose={() => setLookupState(null)}

@@ -10,6 +10,8 @@ import {
   Volume2,
 } from 'lucide-react';
 import { getDictionaryCount } from '../data/dictionary';
+import { LISTENING_EPISODES } from '../data/listeningEpisodes';
+import { getPhraseDictionaryCount } from '../data/phraseDictionary';
 import { audioPlayer } from '../services/audioPlayer';
 import {
   VOICE_PACKS,
@@ -22,10 +24,12 @@ interface SettingsViewProps {
   preferences: UserPreferences;
   booksCount: number;
   vocabCount: number;
+  listeningDoneCount?: number;
   onUpdatePreferences: (patch: Partial<UserPreferences>) => void;
   onTriggerImport: () => void;
   onDownloadSampleZip: () => void;
   onResetProgress: () => void;
+  onResetListening?: () => void;
   onClearVocabulary: () => void;
 }
 
@@ -41,10 +45,12 @@ export function SettingsView({
   preferences,
   booksCount,
   vocabCount,
+  listeningDoneCount = 0,
   onUpdatePreferences,
   onTriggerImport,
   onDownloadSampleZip,
   onResetProgress,
+  onResetListening,
   onClearVocabulary,
 }: SettingsViewProps) {
   const [previewingId, setPreviewingId] = useState<VoicePackId | null>(null);
@@ -61,10 +67,10 @@ export function SettingsView({
       <section className="settings-panel">
         <h2>
           <Sparkles size={20} color="#2f6f4e" />
-          自然朗读音色（童声 / 女声）
+          高拟真朗读音色（真人感女声 / 童声）
         </h2>
         <p style={{ margin: '0 0 14px', fontSize: 13.5, color: 'var(--ink-secondary)' }}>
-          内置 4 套高自然度神经语音 MP3 音色包，完全离线可播，点击卡片切换并可随时试听：
+          内置 4 套离线高拟真神经语音包（默认「艾娃姐姐」1.0x 真人感顺滑朗读，保留「安娜童声」随时切换）：
         </p>
 
         <div className="voice-pack-grid">
@@ -220,9 +226,10 @@ export function SettingsView({
 
         <p style={{ margin: '0 0 8px', fontSize: 13.5, color: 'var(--ink-secondary)', lineHeight: 1.55 }}>
           ReadSeed 采用 <strong>Local-First 本地优先架构</strong>：当前已离线存储{' '}
-          <strong>{booksCount} 本绘本</strong>、<strong>{vocabCount} 个生词</strong>、{' '}
+          <strong>{booksCount} 本绘本</strong>、<strong>{LISTENING_EPISODES.length} 集磨耳朵口语</strong>
+          （已听 {listeningDoneCount} 集）、<strong>{vocabCount} 个生词</strong>、{' '}
           <strong>4 套童声/女声语音包</strong> 及内置 <strong>{getDictionaryCount()} 词条</strong>
-          小学核心英汉词典，无需网络即可完整运行。
+          单字词典 + <strong>{getPhraseDictionaryCount()} 条</strong>连词/词组词典，无需网络即可完整运行。
         </p>
 
         <pre className="code-block">{`story_001/
@@ -255,6 +262,12 @@ export function SettingsView({
               <Trash2 size={15} />
               重置全部阅读进度
             </button>
+            {onResetListening && (
+              <button type="button" className="btn btn-danger-soft" onClick={onResetListening}>
+                <Trash2 size={15} />
+                重置磨耳朵进度
+              </button>
+            )}
             <button type="button" className="btn btn-danger-soft" onClick={onClearVocabulary}>
               <Trash2 size={15} />
               清空生词本

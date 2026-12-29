@@ -9,44 +9,44 @@ export interface VoicePackMeta {
   tag: string;
   accent: string;
   description: string;
-  gender: 'child' | 'female';
+  gender: 'child' | 'female' | 'male';
 }
 
 export const VOICE_PACKS: VoicePackMeta[] = [
+  {
+    id: 'jenny',
+    name: '艾娃姐姐',
+    shortName: '艾娃姐姐',
+    tag: '真人感推荐',
+    accent: '美式英语',
+    description: '新一代高拟真美式女声，温暖顺滑、富有情感，最像真人讲绘本',
+    gender: 'female',
+  },
   {
     id: 'ana',
     name: '安娜童声',
     shortName: '安娜童声',
     tag: '童声',
     accent: '美式英语',
-    description: '清脆活泼的美式小女孩童声，孩子听起来最有亲切感',
+    description: '清脆活泼的美式小女孩童声，充满童趣，小朋友最有亲切感',
     gender: 'child',
-  },
-  {
-    id: 'maisie',
-    name: '梅西童声',
-    shortName: '梅西童声',
-    tag: '童声',
-    accent: '英式英语',
-    description: '灵动自然的英式小女孩童声，语调充满童趣',
-    gender: 'child',
-  },
-  {
-    id: 'jenny',
-    name: '珍妮姐姐',
-    shortName: '珍妮姐姐',
-    tag: '温柔女声',
-    accent: '美式英语',
-    description: '温暖富有感情的美式女声，适合亲子共读与精读',
-    gender: 'female',
   },
   {
     id: 'sonia',
-    name: '索尼娅姐姐',
-    shortName: '索尼娅姐姐',
-    tag: '优雅女声',
+    name: '艾玛姐姐',
+    shortName: '艾玛姐姐',
+    tag: '活泼女声',
+    accent: '美式英语',
+    description: '明快清甜的新一代美式女声，吐字清晰自然、轻快有活力',
+    gender: 'female',
+  },
+  {
+    id: 'maisie',
+    name: '霍莉姐姐',
+    shortName: '霍莉姐姐',
+    tag: '清新女声',
     accent: '英式英语',
-    description: '清晰优雅的英式女声，吐字标准柔和',
+    description: '纯正柔和的英式自然女声，地道英音启蒙与精读首选',
     gender: 'female',
   },
 ];
@@ -130,6 +130,9 @@ export interface VocabEntry {
   sourceBookId?: string;
   sourceBookTitle?: string;
   sourceSentence?: string;
+  sourceAudioUrl?: string;
+  sourceClipStartMs?: number;
+  sourceClipEndMs?: number;
   mastered: boolean;
   reviewCount: number;
   createdAt: number;
@@ -144,11 +147,23 @@ export interface DictEntry {
   exampleZh: string;
 }
 
+export interface WordBreakdownItem {
+  raw: string;
+  cleaned: string;
+  entry: DictEntry | null;
+  matchedLemma?: string;
+}
+
 export interface LookupResult {
   query: string;
   normalized: string;
   matchedLemma?: string;
   entry: DictEntry | null;
+  isPhrase?: boolean;
+  matchedPhraseKey?: string;
+  phraseMatchType?: 'exact' | 'lemmatized' | 'compositional';
+  wordBreakdown?: WordBreakdownItem[];
+  embeddedPhrases?: DictEntry[];
 }
 
 export type FontSizeOption = 'sm' | 'md' | 'lg';

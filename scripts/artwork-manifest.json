@@ -96,16 +96,7 @@
     "targetPath": "public/illustrations/story_001/scene11.jpg",
     "captionZh": "开心的小红鸟为我唱起甜美的感谢之歌。",
     "styleReference": "docs/art-style-reference.jpg",
-    "prompt": "Modern whimsical editorial children's picture book illustration (4:3 landscape, flat-yet-textured gouache and dry-brush chalk/crayon grain, delicate dark-brown ink outlines, adorable big expressive eyes, rosy blushed cheeks, warm mustard-yellow/coral-red/sage-teal/olive-green/airy cream-white palette, strictly NO text or letters): 开心的小红鸟为我唱起甜美的感谢之歌。. Story context: The happy red bird sings a sweet thank-you song to me."
-  },
-  {
-    "bookId": "story_001",
-    "title": "Momo the Little Panda's Forest Adventure",
-    "level": 1,
-    "targetPath": "public/illustrations/story_001/scene12.jpg",
-    "captionZh": "金色夕阳落到山丘后。晚安，美丽的竹林！",
-    "styleReference": "docs/art-style-reference.jpg",
-    "prompt": "Modern whimsical editorial children's picture book illustration (4:3 landscape, flat-yet-textured gouache and dry-brush chalk/crayon grain, delicate dark-brown ink outlines, adorable big expressive eyes, rosy blushed cheeks, warm mustard-yellow/coral-red/sage-teal/olive-green/airy cream-white palette, strictly NO text or letters): 金色夕阳落到山丘后。晚安，美丽的竹林！. Story context: The golden sun sets behind the hills. Good night, forest!"
+    "prompt": "Modern whimsical editorial children's picture book illustration (4:3 landscape, flat-yet-textured gouache and dry-brush chalk/crayon grain, delicate dark-brown ink outlines, adorable big expressive eyes, rosy blushed cheeks, warm mustard-yellow/coral-red/sage-teal/olive-green/airy cream-white palette, strictly NO text or letters): 开心的小红鸟为我唱起甜美的感谢之歌。. Story context: The happy red bird sings a sweet thank-you song to me. The golden sun sets behind the hills. Good night, forest!"
   },
   {
     "bookId": "l1_classic_01",

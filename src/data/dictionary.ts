@@ -1,5 +1,6 @@
 import type { DictEntry, LookupResult } from '../types/models';
 import { EXTRA_DICT_ENTRIES } from './dictionaryExtra';
+import { SPOKEN_DICT_ENTRIES } from './dictionarySpoken';
 import { V4_DICT_ENTRIES } from './dictionaryV4';
 
 // Built-in offline elementary English-Chinese dictionary (Grades 1-6 core + all built-in story vocabulary)
@@ -466,7 +467,7 @@ for (const [word, phonetic, pos, meaningZh, exampleEn, exampleZh] of RAW_ENTRIES
     exampleZh,
   });
 }
-for (const [word, pos, meaningZh, phonetic] of [...EXTRA_DICT_ENTRIES, ...V4_DICT_ENTRIES]) {
+for (const [word, pos, meaningZh, phonetic] of [...EXTRA_DICT_ENTRIES, ...V4_DICT_ENTRIES, ...SPOKEN_DICT_ENTRIES]) {
   const key = word.toLowerCase();
   if (!DICT_MAP.has(key)) {
     DICT_MAP.set(key, {
@@ -634,14 +635,31 @@ const IRREGULAR_LEMMAS: Record<string, string> = {
 };
 
 export function cleanWordToken(raw: string): string {
-  // Handle possessive like Mia's -> mia, Grandpa's -> grandpa
+  // Normalize curly apostrophes and trim surrounding non-letters
   let cleaned = raw
     .trim()
+    .replace(/’/g, "'")
     .replace(/^[^a-zA-Z]+|[^a-zA-Z]+$/g, '');
-  if (cleaned.toLowerCase().endsWith("'s") || cleaned.toLowerCase().endsWith('’s')) {
+  // Keep known contractions like let's / it's / what's / that's intact, while stripping possessive 's (e.g. Mia's -> Mia)
+  const lower = cleaned.toLowerCase();
+  if (lower.endsWith("'s") && !DICT_MAP.has(lower)) {
     cleaned = cleaned.slice(0, -2);
   }
   return cleaned;
+}
+
+/**
+ * Generates a collision-free filename slug for `/audio/words/<slug>.mp3`.
+ * Keeps plain words identical (e.g. "were" -> "were", "well" -> "well") so existing caches stay valid,
+ * while converting apostrophes to underscores (e.g. "we're" -> "we_re", "we'll" -> "we_ll", "don't" -> "don_t")
+ * so contractions never collide with unrelated words ("were", "well", "shed", "ill").
+ */
+export function wordAudioSlug(raw: string): string {
+  const cleaned = cleanWordToken(raw).replace(/’/g, "'").toLowerCase();
+  return cleaned
+    .replace(/'/g, '_')
+    .replace(/[^a-z0-9_-]/g, '')
+    .replace(/^_+|_+$/g, '');
 }
 
 function generateCandidates(lower: string): string[] {

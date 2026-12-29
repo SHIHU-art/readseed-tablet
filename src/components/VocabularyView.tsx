@@ -49,12 +49,28 @@ export function VocabularyView({
     });
   }, [entries, filter, query]);
 
-  const speak = (word: string) => {
-    audioPlayer.speakWord(word, {
-      rate: preferences.speechRate,
-      voicePack: preferences.voicePack,
-      voiceUri: preferences.preferredVoiceUri,
-    });
+  const speak = (item: VocabEntry) => {
+    const directClip =
+      item.sourceAudioUrl &&
+      typeof item.sourceClipStartMs === 'number' &&
+      typeof item.sourceClipEndMs === 'number'
+        ? {
+            audioUrl: item.sourceAudioUrl,
+            startMs: item.sourceClipStartMs,
+            endMs: item.sourceClipEndMs,
+          }
+        : undefined;
+    audioPlayer.speakPhrase(
+      item.displayWord,
+      {
+        rate: preferences.speechRate,
+        voicePack: preferences.voicePack,
+        voiceUri: preferences.preferredVoiceUri,
+      },
+      item.word,
+      undefined,
+      directClip
+    );
   };
 
   const learningCount = entries.filter((e) => !e.mastered).length;
@@ -140,7 +156,7 @@ export function VocabularyView({
         <div className="empty-state">
           <h3 style={{ margin: '0 0 8px', color: 'var(--ink-primary)' }}>生词本还是空的</h3>
           <p style={{ margin: '0 0 18px', fontSize: 14 }}>
-            在阅读绘本时，轻点任意不熟悉的英文单词，即可听发音、看中文释义并一键收藏到这里！
+            在绘本阅读或磨耳朵中，点单个单词或左右滑动选择词组/连词，即可听发音、看中文释义并一键收藏到这里！
           </p>
           <button type="button" className="btn btn-primary" onClick={onGoToShelf}>
             去绘本书架开始阅读
@@ -168,7 +184,7 @@ export function VocabularyView({
                 <button
                   type="button"
                   className="mini-action"
-                  onClick={() => speak(item.displayWord)}
+                  onClick={() => speak(item)}
                   aria-label={`朗读 ${item.displayWord}`}
                   title="点击发音"
                 >
@@ -248,7 +264,7 @@ export function VocabularyView({
                     style={{ marginTop: 22 }}
                     onClick={(e) => {
                       e.stopPropagation();
-                      speak(activeCard.displayWord);
+                      speak(activeCard);
                     }}
                   >
                     <Volume2 size={18} />
