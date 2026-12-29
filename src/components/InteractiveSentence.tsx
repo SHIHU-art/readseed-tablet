@@ -235,6 +235,25 @@ export function InteractiveSentence({
 
       const selected = extractSelectedRange(tokens, startOrder, endOrder);
       if (selected.text) {
+        // Swallow the trailing synthetic click event at the same coordinates (crucial on Android touchscreens
+        // so opening the dictionary modal on pointerup never gets dismissed by the delayed click event)
+        const upX = ev.clientX;
+        const upY = ev.clientY;
+        const swallowGhostClick = (clickEv: MouseEvent) => {
+          const nearTap =
+            Math.abs(clickEv.clientX - upX) < 28 && Math.abs(clickEv.clientY - upY) < 28;
+          const targetEl = clickEv.target as HTMLElement | null;
+          if (nearTap && !targetEl?.closest('.dict-card')) {
+            clickEv.stopPropagation();
+            clickEv.preventDefault();
+          }
+          window.removeEventListener('click', swallowGhostClick, true);
+        };
+        window.addEventListener('click', swallowGhostClick, true);
+        window.setTimeout(() => {
+          window.removeEventListener('click', swallowGhostClick, true);
+        }, 420);
+
         onSelectTextRef.current(selected.text, text, {
           startOrder: selected.startOrder,
           endOrder: selected.endOrder,

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Bookmark, BookmarkCheck, Sparkles, Volume2, X } from 'lucide-react';
 import type { LookupResult, VocabEntry } from '../types/models';
 
@@ -34,6 +34,8 @@ export function WordLookupCard({
   onClose,
 }: WordLookupCardProps) {
   const [customMeaning, setCustomMeaning] = useState('');
+  const mountedAtRef = useRef(Date.now());
+  const backdropPointerDownRef = useRef(false);
 
   const isPhrase = Boolean(result.isPhrase);
   const canonicalWord = (result.entry?.word || result.normalized).toLowerCase();
@@ -78,7 +80,16 @@ export function WordLookupCard({
   return (
     <div
       className="modal-backdrop"
-      onClick={onClose}
+      onPointerDown={(e) => {
+        backdropPointerDownRef.current = e.target === e.currentTarget;
+      }}
+      onClick={(e) => {
+        if (e.target !== e.currentTarget) return;
+        // Ignore ghost click events synthesized right after pointerup on touchscreens (e.g. Android tablets)
+        if (!backdropPointerDownRef.current) return;
+        if (Date.now() - mountedAtRef.current < 350) return;
+        onClose();
+      }}
       role="dialog"
       aria-modal="true"
       aria-label={isPhrase ? '词组滑动翻译' : '点词查义'}
