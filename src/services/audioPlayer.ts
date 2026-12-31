@@ -7,6 +7,7 @@ import {
   type ListeningEpisode,
 } from '../data/listeningEpisodes';
 import { hasExactCuratedPhrase, phraseAudioSlug } from '../data/phraseDictionary';
+import { publicAssetUrl } from '../utils/publicUrl';
 import type { BookSentence, VoicePackId } from '../types/models';
 
 export interface PlaybackOptions {
@@ -98,6 +99,14 @@ class ReadSeedAudioPlayer {
     if (typeof window !== 'undefined' && typeof fetch === 'function') {
       void this.ensureTimingsLoaded();
     }
+    // Warm up browser SpeechSynthesis voice list (needed on iOS Safari & Chrome where getVoices() loads lazily)
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      try {
+        window.speechSynthesis.getVoices();
+      } catch {
+        // ignore
+      }
+    }
   }
 
   public subscribePhraseStatus(listener: (status: PhraseSpeechStatus) => void): () => void {
@@ -150,8 +159,8 @@ class ReadSeedAudioPlayer {
       return null;
     };
 
-    this.timingsLoadingPromise = loadUrl('/audio/timings.json?v=4')
-      .then((payload) => payload || loadUrl('/audio/timings.json'))
+    this.timingsLoadingPromise = loadUrl(publicAssetUrl('/audio/timings.json?v=4'))
+      .then((payload) => payload || loadUrl(publicAssetUrl('/audio/timings.json')))
       .then((payload) => {
         if (payload) {
           this.timingsCache = payload;
@@ -182,14 +191,15 @@ class ReadSeedAudioPlayer {
 
   private preloadNextUrl(url: string | null): void {
     if (!url || typeof Audio === 'undefined') return;
+    const resolvedUrl = publicAssetUrl(url);
     try {
       if (!this.preloadAudio) {
         this.preloadAudio = new Audio();
         this.preloadAudio.preload = 'auto';
         this.preloadAudio.muted = true;
       }
-      if (this.preloadAudio.src !== url) {
-        this.preloadAudio.src = url;
+      if (this.preloadAudio.src !== resolvedUrl) {
+        this.preloadAudio.src = resolvedUrl;
       }
     } catch {
       // ignore
@@ -481,7 +491,7 @@ class ReadSeedAudioPlayer {
 
       audio.muted = false;
       audio.volume = 1;
-      audio.src = url;
+      audio.src = revokeAfter ? url : publicAssetUrl(url);
       audio.playbackRate = Math.max(0.5, Math.min(1.5, rate));
       try {
         audio.currentTime = 0;

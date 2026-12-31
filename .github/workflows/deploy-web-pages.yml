@@ -1,0 +1,71 @@
+name: Deploy ReadSeed Web Version (GitHub Pages)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+
+      - name: Install npm dependencies
+        run: npm ci
+
+      - name: Cache generated neural MP3 voice packs
+        uses: actions/cache@v4
+        with:
+          path: public/audio
+          save-always: true
+          key: readseed-audio-v5-${{ hashFiles('src/data/builtinBooks.ts', 'src/data/storiesL1.ts', 'src/data/storiesL2.ts', 'src/data/storiesL3.ts', 'src/data/listeningEpisodes.ts', 'src/data/phraseDictionary.ts', 'src/data/dictionary*.ts', 'scripts/generate-audio.mjs') }}
+          restore-keys: |
+            readseed-audio-v5-
+
+      - name: Ensure all neural voice, listening, word & phrase MP3 packs exist
+        run: node scripts/generate-audio.mjs
+
+      - name: Run unit tests
+        run: npm run test
+
+      - name: Build web PWA bundle for GitHub Pages
+        env:
+          VITE_BASE_PATH: /readseed-tablet/
+        run: npm run build
+
+      - name: Setup GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

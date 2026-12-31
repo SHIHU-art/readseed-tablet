@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { getAssetObjectUrl } from '../services/db';
 import { StorySceneArt } from './StorySceneArt';
 import { AVAILABLE_HD_ART } from '../data/hdArtManifest';
+import { publicAssetUrl } from '../utils/publicUrl';
 import type { SceneVisualSpec } from '../types/models';
 
 interface AssetImageProps {
@@ -15,14 +16,15 @@ interface AssetImageProps {
 export function AssetImage({ bookId, assetPath, alt, sceneVisual, className }: AssetImageProps) {
   const isDirectUrl = assetPath.startsWith('/') || assetPath.startsWith('http');
   const shouldTryDirectImg = isDirectUrl && (AVAILABLE_HD_ART.has(assetPath) || !sceneVisual);
+  const resolvedDirectUrl = shouldTryDirectImg ? publicAssetUrl(assetPath) : null;
 
-  const [src, setSrc] = useState<string | null>(shouldTryDirectImg ? assetPath : null);
+  const [src, setSrc] = useState<string | null>(resolvedDirectUrl);
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     setFailed(false);
     if (isDirectUrl) {
-      setSrc(shouldTryDirectImg ? assetPath : null);
+      setSrc(resolvedDirectUrl);
       return;
     }
     let cancelled = false;
@@ -35,7 +37,7 @@ export function AssetImage({ bookId, assetPath, alt, sceneVisual, className }: A
     return () => {
       cancelled = true;
     };
-  }, [bookId, assetPath, isDirectUrl, shouldTryDirectImg]);
+  }, [bookId, assetPath, isDirectUrl, resolvedDirectUrl]);
 
   if (src && !failed) {
     return (

@@ -4,6 +4,8 @@ import { VitePWA } from 'vite-plugin-pwa';
 import { MsEdgeTTS, OUTPUT_FORMAT } from 'msedge-tts';
 
 const isCapacitorBuild = process.env.CAPACITOR_BUILD === 'true';
+const rawBasePath = (process.env.VITE_BASE_PATH || '/').trim();
+const normalizedBase = rawBasePath.endsWith('/') ? rawBasePath : `${rawBasePath}/`;
 
 const DEV_TTS_VOICES: Record<string, { voiceName: string; rate?: string }> = {
   jenny: { voiceName: 'en-US-AvaMultilingualNeural', rate: '-4%' },
@@ -83,6 +85,7 @@ function livePhraseTtsDevPlugin(): Plugin {
 }
 
 export default defineConfig({
+  base: isCapacitorBuild ? '/' : normalizedBase,
   plugins: [
     react(),
     livePhraseTtsDevPlugin(),
@@ -90,7 +93,7 @@ export default defineConfig({
     !isCapacitorBuild &&
       VitePWA({
         registerType: 'autoUpdate',
-        includeAssets: ['favicon.svg', 'icon-192.svg', 'icon-512.svg'],
+        includeAssets: ['favicon.svg', 'icon-192.svg', 'icon-512.svg', 'apple-touch-icon.png'],
         manifest: {
           name: 'ReadSeed 读籽 · 小学英语分级阅读',
           short_name: 'ReadSeed 读籽',
@@ -100,7 +103,8 @@ export default defineConfig({
           background_color: '#FAF6EE',
           display: 'standalone',
           orientation: 'landscape',
-          start_url: '/',
+          start_url: normalizedBase,
+          scope: normalizedBase,
           icons: [
             {
               src: 'icon-192.svg',
@@ -120,12 +124,12 @@ export default defineConfig({
           globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2}'],
           runtimeCaching: [
             {
-              urlPattern: /\/(illustrations|audio|bgm)\/.*\.(jpg|jpeg|png|webp|mp3)$/i,
+              urlPattern: /(?:\/[^/]+)?\/(illustrations|audio|bgm)\/.*\.(jpg|jpeg|png|webp|mp3|json)$/i,
               handler: 'CacheFirst',
               options: {
-                cacheName: 'readseed-media-v5',
+                cacheName: 'readseed-media-v6',
                 expiration: {
-                  maxEntries: 800,
+                  maxEntries: 1200,
                   maxAgeSeconds: 60 * 60 * 24 * 365,
                 },
               },

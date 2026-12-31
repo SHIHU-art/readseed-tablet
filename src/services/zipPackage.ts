@@ -4,6 +4,7 @@ import {
   normalizeAssetPath,
   saveBookWithAssets,
 } from './db';
+import { publicAssetUrl } from '../utils/publicUrl';
 import {
   LEVEL_META,
   type BookManifest,
@@ -220,7 +221,7 @@ export async function exportBookAsZip(book: BookRecord): Promise<void> {
 
   if (book.cover.startsWith('/')) {
     try {
-      const coverRes = await fetch(book.cover);
+      const coverRes = await fetch(publicAssetUrl(book.cover));
       if (coverRes.ok) {
         assets.push({ path: 'cover.jpg', blob: await coverRes.blob() });
       }
@@ -234,7 +235,7 @@ export async function exportBookAsZip(book: BookRecord): Promise<void> {
     if (page.image.startsWith('/') && !seenUrls.has(page.image)) {
       seenUrls.add(page.image);
       try {
-        const res = await fetch(page.image);
+        const res = await fetch(publicAssetUrl(page.image));
         if (res.ok) {
           assets.push({ path: toRelativePath(page.image), blob: await res.blob() });
         }

@@ -3,6 +3,8 @@
 // Satie Gymnopédie No. 1 & No. 3, Bach Prelude in C) from /bgm/*.mp3 (100% offline in APK),
 // with random shuffling and smooth voice auto-ducking.
 
+import { publicAssetUrl } from '../utils/publicUrl';
+
 export interface BgmTrackInfo {
   id: string;
   name: string;
@@ -131,7 +133,7 @@ class ClassicalBgmPlayer {
     if (!audio || !track) return;
 
     const targetVol = this.ducked ? this.DUCKED_VOLUME : this.BASE_VOLUME;
-    audio.src = track.url;
+    audio.src = publicAssetUrl(track.url);
     audio.currentTime = 0;
     audio.volume = 0.01;
 

@@ -1,5 +1,6 @@
 import { deleteBook, getAllBooks, getBook, saveBookWithAssets } from '../services/db';
 import { buildBookZipBlob } from '../services/zipPackage';
+import { publicAssetUrl } from '../utils/publicUrl';
 import { STORIES_L1 } from './storiesL1';
 import { STORIES_L2 } from './storiesL2';
 import { STORIES_L3 } from './storiesL3';
@@ -146,7 +147,7 @@ export async function seedBuiltinBooksIfNeeded(): Promise<void> {
 
 async function fetchPublicBlob(url: string): Promise<Blob | null> {
   try {
-    const res = await fetch(url);
+    const res = await fetch(publicAssetUrl(url));
     if (!res.ok) return null;
     return await res.blob();
   } catch {
