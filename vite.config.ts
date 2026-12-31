@@ -127,10 +127,13 @@ export default defineConfig({
           globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2}'],
           runtimeCaching: [
             {
-              urlPattern: /(?:\/[^/]+)?\/(illustrations|audio|bgm)\/.*\.(jpg|jpeg|png|webp|mp3|json)$/i,
+              // IMPORTANT: Never intercept .mp3 in CacheFirst without Range support —
+              // mobile browsers (especially iOS Safari & WeChat) send HTTP 206 Range requests for <audio>
+              // and fail silently if SW breaks 206 Partial Content responses.
+              urlPattern: /(?:\/[^/]+)?\/(illustrations|audio)\/.*\.(jpg|jpeg|png|webp|json)$/i,
               handler: 'CacheFirst',
               options: {
-                cacheName: 'readseed-media-v6',
+                cacheName: 'readseed-media-v7',
                 expiration: {
                   maxEntries: 1200,
                   maxAgeSeconds: 60 * 60 * 24 * 365,

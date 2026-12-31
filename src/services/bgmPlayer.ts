@@ -46,6 +46,11 @@ class ClassicalBgmPlayer {
   private readonly BASE_VOLUME = 0.24;
   private readonly DUCKED_VOLUME = 0.075;
 
+  private isReadOnlyVolumeDevice(): boolean {
+    if (typeof navigator === 'undefined') return false;
+    return /iPad|iPhone|iPod/i.test(navigator.userAgent);
+  }
+
   private ensureAudio(): HTMLAudioElement | null {
     if (typeof window === 'undefined' || typeof Audio === 'undefined') return null;
     if (!this.audio) {
@@ -53,6 +58,8 @@ class ClassicalBgmPlayer {
       el.preload = 'auto';
       el.loop = false;
       el.volume = 0;
+      el.setAttribute('playsinline', 'true');
+      el.setAttribute('webkit-playsinline', 'true');
       el.onended = () => {
         if (this.playing) {
           this.shuffleNext();
@@ -199,6 +206,19 @@ class ClassicalBgmPlayer {
   public setDucked(isDucked: boolean): void {
     this.ducked = isDucked;
     if (!this.playing || !this.audio) return;
+    if (this.isReadOnlyVolumeDevice()) {
+      // iOS Safari ignores HTMLAudioElement.volume; pause BGM during narration so voice is never drowned out
+      if (isDucked) {
+        try {
+          this.audio.pause();
+        } catch {
+          // ignore
+        }
+      } else if (this.audio.paused && this.audio.src) {
+        void this.audio.play().catch(() => {});
+      }
+      return;
+    }
     this.rampVolume(isDucked ? this.DUCKED_VOLUME : this.BASE_VOLUME, 380);
   }
 

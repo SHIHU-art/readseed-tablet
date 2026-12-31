@@ -212,6 +212,8 @@ class ReadSeedAudioPlayer {
       audio.preload = 'auto';
       audio.volume = 1;
       audio.muted = false;
+      audio.setAttribute('playsinline', 'true');
+      audio.setAttribute('webkit-playsinline', 'true');
       this.sharedAudio = audio;
     }
     return this.sharedAudio;
@@ -493,11 +495,6 @@ class ReadSeedAudioPlayer {
       audio.volume = 1;
       audio.src = revokeAfter ? url : publicAssetUrl(url);
       audio.playbackRate = Math.max(0.5, Math.min(1.5, rate));
-      try {
-        audio.currentTime = 0;
-      } catch {
-        // ignore if metadata not loaded yet
-      }
 
       const playPromise = audio.play();
       if (playPromise && typeof playPromise.catch === 'function') {

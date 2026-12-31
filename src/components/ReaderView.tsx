@@ -459,7 +459,12 @@ export function ReaderView({
   return (
     <div
       className={`reader-shell font-${preferences.fontSize}`}
-      onPointerDown={() => bgmPlayer.ensureUnlocked()}
+      onPointerDown={(e) => {
+        if (isPlaying || lookupState) return;
+        const target = e.target as HTMLElement | null;
+        if (target?.closest('button, [data-word-order]')) return;
+        bgmPlayer.ensureUnlocked();
+      }}
     >
       {/* Slim Top Reader Bar */}
       <header className="reader-topbar">
