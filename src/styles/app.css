@@ -2865,16 +2865,96 @@ button {
   }
 
   .book-grid {
-    grid-template-columns: 1fr;
-    gap: 14px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .book-card {
+    border-radius: 14px;
   }
 
   .book-cover-wrap {
-    aspect-ratio: 16 / 10;
+    aspect-ratio: 4 / 3;
+  }
+
+  .level-tag,
+  .done-tag,
+  .cinema-tag {
+    top: 6px;
+    padding: 3px 7px;
+    font-size: 10px;
+  }
+
+  .level-tag {
+    left: 6px;
+  }
+
+  .done-tag,
+  .cinema-tag {
+    right: 6px;
+  }
+
+  .imported-tag {
+    bottom: 6px;
+    right: 6px;
+    font-size: 9.5px;
+    padding: 2px 6px;
   }
 
   .book-body {
-    padding: 13px 14px 14px;
+    padding: 9px 10px 10px;
+    gap: 4px;
+  }
+
+  .book-title-en {
+    font-size: 13.5px;
+    line-height: 1.25;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .book-title-zh {
+    font-size: 11.5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .book-desc {
+    display: none;
+  }
+
+  .progress-row {
+    padding-top: 4px;
+  }
+
+  .progress-meta {
+    font-size: 10.5px;
+    margin-bottom: 4px;
+  }
+
+  .progress-track {
+    height: 5px;
+  }
+
+  .book-actions {
+    gap: 6px;
+    margin-top: 6px;
+  }
+
+  .book-actions .btn {
+    min-height: 32px;
+    padding: 0 8px;
+    font-size: 12px;
+    gap: 4px;
+  }
+
+  .book-actions .btn-icon {
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
   }
 
   .zip-helper-bar {
@@ -3131,5 +3211,336 @@ button {
     padding: 10px 16px;
     text-align: center;
     bottom: calc(16px + env(safe-area-inset-bottom));
+  }
+}
+
+/* ======================== MOBILE LANDSCAPE ADAPTATION (phone rotated horizontally) ======================== */
+@media (orientation: landscape) and (max-height: 540px) {
+  .portrait-banner {
+    display: none !important;
+  }
+
+  .topbar {
+    flex-wrap: nowrap;
+    padding: 6px 14px;
+    gap: 10px;
+  }
+
+  .brand-lockup {
+    flex: 0 0 auto;
+    gap: 8px;
+  }
+
+  .brand-logo {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+  }
+
+  .brand-title {
+    font-size: 15px;
+  }
+
+  .brand-sub {
+    display: none;
+  }
+
+  .nav-tabs {
+    order: 0;
+    width: auto;
+    display: flex;
+    gap: 4px;
+    padding: 3px;
+  }
+
+  .nav-tab {
+    flex-direction: row;
+    gap: 5px;
+    padding: 6px 10px;
+    font-size: 12.5px;
+  }
+
+  .topbar-actions .btn {
+    min-height: 32px;
+    padding: 0 11px;
+    font-size: 12px;
+  }
+
+  .main-content {
+    padding: 12px 16px 24px;
+  }
+
+  .stats-strip {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .stat-card {
+    padding: 8px 10px;
+    gap: 8px;
+  }
+
+  .stat-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+  }
+
+  .stat-value {
+    font-size: 16px;
+  }
+
+  .stat-label {
+    font-size: 11px;
+  }
+
+  .book-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .book-body {
+    padding: 10px 11px 11px;
+    gap: 4px;
+  }
+
+  .book-title-en {
+    font-size: 14px;
+  }
+
+  .book-desc {
+    display: none;
+  }
+
+  /* Reader: side-by-side split with ultra-slim topbar & dock so reading stage gets maximum height */
+  .reader-shell {
+    height: 100dvh;
+    width: 100%;
+  }
+
+  .reader-topbar {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 5px 12px;
+    gap: 8px;
+  }
+
+  .reader-title-group {
+    width: auto;
+    flex: 1;
+    min-width: 0;
+    gap: 6px;
+  }
+
+  .reader-title-group .btn {
+    min-height: 30px;
+    padding: 0 10px;
+    font-size: 12px;
+  }
+
+  .reader-book-title {
+    font-size: 13.5px;
+  }
+
+  .reader-book-sub {
+    display: none;
+  }
+
+  .reader-controls {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    gap: 5px;
+    flex-shrink: 1;
+    max-width: 60vw;
+  }
+
+  .reader-controls::-webkit-scrollbar {
+    display: none;
+  }
+
+  .reader-controls .control-chip,
+  .reader-controls .btn {
+    flex-shrink: 0;
+    min-height: 30px;
+    padding: 0 9px;
+    font-size: 12px;
+  }
+
+  .reader-stage,
+  .article-stage {
+    grid-template-columns: 0.86fr 1.14fr;
+    grid-template-rows: 1fr;
+    gap: 10px;
+    padding: 6px 12px;
+  }
+
+  .gallery-pane {
+    height: 100%;
+    min-height: 0;
+    max-height: none;
+    padding: 6px;
+    gap: 5px;
+    border-radius: 14px;
+  }
+
+  .scene-caption-bar {
+    display: none;
+  }
+
+  .scene-thumbs .scene-thumb-btn,
+  .scene-thumbs.filmstrip .scene-thumb-btn {
+    flex: 0 0 56px;
+    width: 56px;
+    height: 34px;
+    border-radius: 7px;
+  }
+
+  .article-pane {
+    padding: 8px 10px 4px;
+    border-radius: 14px;
+  }
+
+  .article-header-strip {
+    display: none;
+  }
+
+  .lyric-row-main {
+    padding: 8px 10px 9px;
+    gap: 8px;
+  }
+
+  .font-sm .lyric-row .sentence-en {
+    font-size: 15px;
+    line-height: 1.5;
+  }
+
+  .font-md .lyric-row .sentence-en {
+    font-size: 17px;
+    line-height: 1.5;
+  }
+
+  .font-lg .lyric-row .sentence-en {
+    font-size: 20px;
+    line-height: 1.48;
+  }
+
+  .player-dock {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: nowrap;
+    gap: 10px;
+    padding: 5px 12px calc(5px + env(safe-area-inset-bottom));
+  }
+
+  .voice-switcher {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    max-width: 48%;
+    gap: 4px;
+  }
+
+  .voice-switcher::-webkit-scrollbar {
+    display: none;
+  }
+
+  .voice-switcher-label {
+    display: none;
+  }
+
+  .voice-pill {
+    flex-shrink: 0;
+    padding: 4px 9px;
+    font-size: 11.5px;
+  }
+
+  .player-transport {
+    flex: 1;
+    max-width: none;
+    width: auto;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  .transport-btn {
+    width: 30px;
+    height: 30px;
+  }
+
+  .play-main-btn {
+    width: 36px;
+    height: 36px;
+  }
+
+  /* Listening (磨耳朵) landscape split */
+  .listening-hero {
+    padding: 10px 14px;
+    gap: 10px;
+  }
+
+  .listening-hero-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+  }
+
+  .listening-hero-title-row h2 {
+    font-size: 15.5px;
+  }
+
+  .listening-hero-sub {
+    display: none;
+  }
+
+  .listening-workspace {
+    grid-template-columns: 235px minmax(0, 1fr);
+    height: calc(100dvh - 120px);
+    min-height: 240px;
+    gap: 10px;
+  }
+
+  .listening-sidebar {
+    max-height: none;
+    padding: 8px;
+  }
+
+  .listening-lines-scroll {
+    max-height: none;
+    padding: 8px 10px 12px;
+  }
+
+  .listening-dock {
+    position: static;
+    flex-direction: row;
+    justify-content: space-between;
+    padding: 6px 12px;
+  }
+
+  /* Dictionary Modal centered cleanly on landscape phone */
+  .modal-backdrop {
+    align-items: center;
+    padding: 8px 14px;
+  }
+
+  .dict-card,
+  .dict-card-phrase {
+    max-width: min(560px, 92vw);
+    max-height: 92dvh;
+    padding: 14px 16px;
+    border-radius: 18px;
+  }
+
+  .flashcard {
+    min-height: 200px;
+    padding: 18px 20px;
+  }
+
+  .flashcard-word {
+    font-size: 30px;
   }
 }
