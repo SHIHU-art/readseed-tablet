@@ -33,6 +33,7 @@ import {
 } from './services/listeningStorage';
 import { loadPreferences, savePreferences } from './services/preferences';
 import { exportBookAsZip, importBookZip, triggerBlobDownload } from './services/zipPackage';
+import { publicAssetUrl } from './utils/publicUrl';
 import type { BookRecord, ReadingProgress, UserPreferences, VocabEntry } from './types/models';
 
 type ActiveTab = 'shelf' | 'listen' | 'vocab' | 'settings';
@@ -255,7 +256,7 @@ export function App() {
       {/* Global Top Bar */}
       <header className="topbar">
         <div className="brand-lockup">
-          <img src="/favicon.svg" alt="ReadSeed" className="brand-logo" />
+          <img src={publicAssetUrl('/favicon.svg')} alt="ReadSeed" className="brand-logo" />
           <div>
             <div className="brand-title">ReadSeed 读籽</div>
             <div className="brand-sub">小学英语分级绘本阅读 · Local-First</div>
